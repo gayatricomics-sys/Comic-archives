@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Math Comic Panel Script</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --paper: #faf9f6;
+    --card: #ffffff;
+    --border: #e7e5e4;
+    --muted: #78716c;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --purple: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    padding: 48px 24px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .header {
+    max-width: 680px;
+    margin: 0 auto 44px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .header .meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .header .meta span {
+    display: inline-block;
+    margin-right: 16px;
+  }
+
+  .characters {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .char-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .char-card .char-icon {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+
+  .char-card .char-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+  }
+
+  .char-card .char-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .panels {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: #fafaf9;
+  }
+
+  .panel-head .panel-id {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .panel-head .panel-shot {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: #f3f4f6;
+    color: var(--muted);
+  }
+
+  .panel-body {
+    padding: 20px 22px 22px;
+  }
+
+  .scene-desc {
+    font-size: 0.92rem;
+    color: #44403c;
+    margin-bottom: 18px;
+    line-height: 1.7;
+    padding: 14px 16px;
+    background: #fefce8;
+    border-radius: 6px;
+    border-left: 3px solid var(--amber);
+  }
+
+  .scene-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+
+  .dialogue-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dialogue-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--blue);
+    margin-bottom: 2px;
+  }
+
+  .d-line {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .d-speaker {
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-top: 2px;
+    min-width: 72px;
+    text-align: right;
+  }
+
+  .sp-dad { color: var(--red); }
+  .sp-arjun { color: var(--green); }
+  .sp-teacher { color: var(--blue); }
+  .sp-classmate { color: var(--purple); }
+
+  .d-text {
+    font-size: 0.92rem;
+    padding: 8px 14px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    flex: 1;
+  }
+
+  .d-direction {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .sfx-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--red);
+    background: #fef2f2;
+    padding: 2px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    margin: 6px 0;
+  }
+
+  .stage-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .split-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .split-visual .scene-desc {
+    margin-bottom: 0;
+  }
+
+  .split-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .artist-notes {
+    max-width: 680px;
+    margin: 36px auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+
+  .artist-notes h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .artist-notes ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .artist-notes li {
+    font-size: 0.88rem;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .artist-notes li:last-child { border-bottom: none; }
+
+  .note-key {
+    font-weight: 600;
+    flex-shrink: 0;
+    min-width: 120px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 24px 14px 80px; }
+    .characters { grid-template-columns: repeat(2, 1fr); }
+    .d-line { flex-direction: column; gap: 4px; }
+    .d-speaker { text-align: left; min-width: auto; }
+    .split-visual { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>"Apple Math"</h1>
+  <div class="meta">
+    <span>6-Panel Comic Strip</span>
+    <span>Genre: Slice-of-Life Comedy</span>
+  </div>
+</div>
+
+<div class="characters">
+  <div class="char-card">
+    <div class="char-icon">👨</div>
+    <div class="char-name">Dad</div>
+    <div class="char-desc">Overenthusiastic. Unstoppable.</div>
+  </div>
+  <div class="char-card">
+    <div class="char-icon">😩</div>
+    <div class="char-name">Arjun (10)</div>
+    <div class="char-desc">Mortified. Sinking.</div>
+  </div>
+  <div class="char-card">
+    <div class="char-icon">👩‍🏫</div>
+    <div class="char-name">Ms. Sharma</div>
+    <div class="char-desc">Teacher. Politely trapped.</div>
+  </div>
+  <div class="char-card">
+    <div class="char-icon">😂</div>
+    <div class="char-name">Classmates</div>
+    <div class="char-desc">Living for the chaos.</div>
+  </div>
+</div>
+
+<div class="panels">
+
+  <!-- PANEL 1 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 1 — The Setup</span>
+      <span class="panel-shot">Wide Shot</span>
+    </div>
+    <div class="panel-body">
+      <div class="scene-label">Visual</div>
+      <div class="scene-desc">Arjun at the dining table, laptop open, Zoom grid of classmates on screen. School uniform shirt, pajama bottoms. Behind him in the doorway, Dad hovers with a coffee mug — ears perked, eyes locked on the screen. A thought bubble forms above his head: a whiteboard and markers.</div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-teacher">Teacher</span>
+          <span class="d-text">"Okay class, today we're doing basic addition. Can anyone tell me what 3 plus 2 is?"</span>
+        </div>
+      </div>
+
+      <div class="stage-note">Dad's coffee mug tilts dangerously. He's already planning.</div>
+    </div>
+  </div>
+
+  <!-- PANEL 2 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 2 — The Entrance</span>
+      <span class="panel-shot">Medium Shot</span>
+    </div>
+    <div class="panel-body">
+      <div class="scene-label">Visual</div>
+      <div class="scene-desc">Dad BURSTS into frame — whiteboard under one arm, bag of real apples in the other. Beaming. Arjun's face mid-transition from calm to horror, one hand reaching out to stop the inevitable. Classmates on screen leaning in with curiosity.</div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text">"Wait wait wait — don't answer yet! I can SHOW this. Hold on, Sharma ma'am!"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-arjun">Arjun</span>
+          <span class="d-text">"Papa, <strong>NO—</strong>"</span>
+        </div>
+      </div>
+
+      <span class="sfx-tag">THUD!</span>
+      <span class="d-direction"> — whiteboard hits the table</span>
+    </div>
+  </div>
+
+  <!-- PANEL 3 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 3 — The Hijack</span>
+      <span class="panel-shot">Wide Shot</span>
+    </div>
+    <div class="panel-body">
+      <div class="scene-label">Visual</div>
+      <div class="scene-desc">Dad has fully taken over. Whiteboard propped up with wobbly red circles labeled "APPLE 1," "APPLE 2," "APPLE 3." He holds three real apples in one hand, two in the other, arms spread wide — full TED Talk mode. The board has escalated: arrows, a Venn diagram, and a supply-and-demand curve labeled "Apple Economy." On the laptop, Ms. Sharma's face is frozen in polite bewilderment.</div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text">"See? Three apples HERE — <em>ek, do, teen</em> — and two apples HERE. Now if we COMBINE them — and this is the beautiful part, Sharma ma'am — we get the CONCEPT of addition!"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-teacher">Teacher</span>
+          <span class="d-text">"...Thank you, uncle, that's very—"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text">"BUT WAIT. What if one apple is rotten? Now we're into subtraction!"</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 4 — The Reactions</span>
+      <span class="panel-shot">Split Panel</span>
+    </div>
+    <div class="panel-body">
+      <div class="split-visual">
+        <div>
+          <div class="split-label">Left Half</div>
+          <div class="scene-desc">Close-up on the Zoom grid. One kid doubled over laughing. Another hand over mouth. A third showing the screen to someone off-camera. Chat box visible: "arjuns dad is GOATED 😂." One kid has turned their camera off.</div>
+        </div>
+        <div>
+          <div class="split-label">Right Half</div>
+          <div class="scene-desc">Arjun. Slumped so far down only his eyes and forehead are visible above the table edge. Hands over face. A tiny ghost version of himself floats upward out of his head. His soul has left his body.</div>
+        </div>
+      </div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-classmate">Classmate</span>
+          <span class="d-text">"Arjun, your dad is SO cool!!"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-arjun">Arjun</span>
+          <span class="d-text"><em>(muffled, through hands)</em> "I'm adopted. I don't know this man."</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 5 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 5 — The Grand Finale</span>
+      <span class="panel-shot">Close-Up</span>
+    </div>
+    <div class="panel-body">
+      <div class="scene-label">Visual</div>
+      <div class="scene-desc">Dad on his feet, holding the whiteboard up to the camera. The board has evolved into madness: original apple math plus "REAL WORLD APPLICATIONS" in block letters, a pie chart of "Apple Distribution in This Household," and "HOMEWORK: Ask your parents to explain fractions using rotis." An apple has rolled onto the floor. Ms. Sharma is visibly searching for the "Mute Participant" button.</div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text">"And THAT, children, is why mathematics is the language of the universe. Any questions? Yes, you in the Spider-Man shirt—"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-teacher">Teacher</span>
+          <span class="d-text">"Uncle, I think we should—"</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text">"Sharma ma'am, one more minute. I haven't even started on multiplication."</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 6 -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-id">Panel 6 — The Aftermath</span>
+      <span class="panel-shot">Wide Shot</span>
+    </div>
+    <div class="panel-body">
+      <div class="scene-label">Visual</div>
+      <div class="scene-desc">Class is over. Laptop closed. Arjun's head flat on the table, completely deflated. Dad in the background, cheerfully washing apples in the kitchen sink, humming. The whiteboard still propped up — a monument to the carnage. Dad's phone visible on the counter, texting the family WhatsApp group: "Took Arjun's maths class today. Teacher was very impressed 😊👍"</div>
+
+      <div class="dialogue-label">Dialogue</div>
+      <div class="dialogue-section">
+        <div class="d-line">
+          <span class="d-speaker sp-arjun">Arjun</span>
+          <span class="d-text"><em>(face on table)</em> "I need to change schools."</span>
+        </div>
+        <div class="d-line">
+          <span class="d-speaker sp-dad">Dad</span>
+          <span class="d-text"><em>(from kitchen, cheerfully)</em> "Same time tomorrow, beta! Tomorrow we do fractions — I'm bringing a watermelon!"</span>
+        </div>
+      </div>
+
+      <div class="stage-note">Final beat: A notification on Arjun's phone — message from classmate: "bro ur dad available for tuition?? asking for my mom 😂"</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ARTIST NOTES -->
+<div class="artist-notes">
+  <h3>Artist Notes</h3>
+  <ul>
+    <li><span class="note-key">Dad's energy</span> Escalates each panel. Curious → confident → full professor mode. Think: uncle who grabbed the mic at a wedding.</li>
+    <li><span class="note-key">Arjun's posture</span> Physically sinks each panel. Upright in P1. Eyes-above-table in P4. Flat on table by P6.</li>
+    <li><span class="note-key">Whiteboard</span> Gets progressively more chaotic. By P5, it looks like a conspiracy board.</li>
+    <li><span class="note-key">Ms. Sharma</span> Professional smile throughout — but the eyes tell a different story.</li>
+    <li><span class="note-key">Background gags</span> P4: one kid eating popcorn. P3: a classmate taking a screenshot. P6: the fallen apple on the floor.</li>
+    <li><span class="note-key">Style</span> Slice-of-life, slightly exaggerated expressions. Warm, domestic palette. Bright highlights on the apples.</li>
+  </ul>
+</div>
+
+</body>
+</html>

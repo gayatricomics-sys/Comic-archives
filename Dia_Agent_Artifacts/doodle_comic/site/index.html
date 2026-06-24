@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Math</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #faf8f2;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    padding: 20px 16px 80px;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #fffef9;
+    border: 2px solid #333;
+    padding: 28px 24px;
+    position: relative;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.06);
+  }
+
+  /* Notebook holes */
+  .page::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: #f4a0a0;
+    opacity: 0.4;
+  }
+
+  .title {
+    text-align: center;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .title h1 {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    color: #333;
+    letter-spacing: 2px;
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Hand-drawn underline */
+  .title h1::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: -10px; right: -10px;
+    height: 4px;
+    background: #e74c3c;
+    border-radius: 2px;
+    transform: rotate(-0.8deg);
+  }
+
+  .title .sub {
+    font-family: 'Comic Sans MS', cursive;
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .panel {
+    position: relative;
+    min-height: 320px;
+    overflow: hidden;
+  }
+
+  .panel-wide { grid-column: span 2; }
+
+  /* Doodle border via SVG filter */
+  .panel-border {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .panel-inner {
+    position: absolute;
+    inset: 6px;
+    overflow: hidden;
+    background: #fffef9;
+  }
+
+  /* Panel number */
+  .pnum {
+    position: absolute;
+    top: 10px; left: 12px;
+    font-family: 'Comic Sans MS', cursive;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #666;
+    z-index: 25;
+    background: #fffef9;
+    padding: 0 4px;
+  }
+
+  /* Canvas for doodle drawings */
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Speech bubbles - hand drawn style */
+  .bubble {
+    position: absolute;
+    background: #fffef9;
+    padding: 8px 12px;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    z-index: 15;
+    max-width: 55%;
+    color: #333;
+  }
+
+  .bubble.yell {
+    font-weight: 700;
+    font-size: 0.72rem;
+  }
+
+  .bubble.whisper {
+    font-style: italic;
+    font-size: 0.65rem;
+    color: #666;
+  }
+
+  .bubble.thought {
+    border-radius: 50%;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  /* SFX */
+  .sfx {
+    position: absolute;
+    font-family: 'Comic Sans MS', cursive;
+    font-weight: 900;
+    color: #e74c3c;
+    z-index: 18;
+    transform: rotate(-6deg);
+    letter-spacing: 3px;
+  }
+
+  /* Chat/notification doodles */
+  .doodle-note {
+    position: absolute;
+    background: #fffef9;
+    font-family: 'Comic Sans MS', cursive;
+    font-size: 0.55rem;
+    line-height: 1.3;
+    padding: 6px 10px;
+    z-index: 15;
+    color: #333;
+  }
+
+  .green-note { background: #e8f5e9; }
+  .blue-note { background: #e3f2fd; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .panel-wide { grid-column: span 1; }
+    .panel { min-height: 290px; }
+    body { padding: 12px 8px 80px; }
+    .page { padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="title">
+    <h1>Apple Math</h1>
+    <div class="sub">a doodle comic about the perils of parental enthusiasm</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- PANEL 1 -->
+    <div class="panel" id="p1">
+      <svg class="panel-border" viewBox="0 0 400 340" preserveAspectRatio="none"><path d="M6,8 C50,4 100,10 200,6 C300,2 350,9 394,7 C398,50 392,150 396,200 C394,280 398,310 394,334 C350,338 250,332 200,336 C100,334 50,338 6,334 C4,280 8,200 4,150 C6,80 4,30 6,8 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner">
+        <canvas id="c1"></canvas>
+        <div class="pnum">1</div>
+        <div class="bubble" style="top:4%;left:8%;max-width:56%;">
+          "Okay class, today we're doing basic addition. What is 3+2?"
+        </div>
+        <div class="bubble thought" style="top:8%;right:6%;">
+          📋✏️
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2 -->
+    <div class="panel" id="p2">
+      <svg class="panel-border" viewBox="0 0 400 340" preserveAspectRatio="none"><path d="M8,6 C80,10 150,3 200,8 C280,4 350,10 392,6 C396,60 390,160 394,200 C392,270 396,320 392,336 C320,332 200,338 150,334 C80,338 30,332 8,336 C6,270 10,180 6,120 C8,60 6,20 8,6 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner">
+        <canvas id="c2"></canvas>
+        <div class="pnum">2</div>
+        <div class="bubble yell" style="top:3%;right:4%;max-width:54%;">
+          "WAIT WAIT WAIT — I can SHOW this! Hold on, Sharma ma'am!"
+        </div>
+        <div class="bubble whisper" style="bottom:28%;left:6%;max-width:40%;">
+          "Papa, <strong>NO</strong>—"
+        </div>
+        <div class="sfx" style="bottom:38%;left:38%;font-size:1.6rem;">THUD!</div>
+      </div>
+    </div>
+
+    <!-- PANEL 3 — Wide -->
+    <div class="panel panel-wide" id="p3" style="min-height:300px;">
+      <svg class="panel-border" viewBox="0 0 800 300" preserveAspectRatio="none"><path d="M6,8 C100,4 250,10 400,5 C550,10 700,4 794,8 C798,50 792,120 796,180 C794,240 798,280 794,294 C700,298 500,292 400,296 C250,292 100,298 6,294 C4,250 8,180 4,120 C6,60 4,30 6,8 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner">
+        <canvas id="c3"></canvas>
+        <div class="pnum">3</div>
+        <div class="bubble yell" style="top:3%;left:28%;max-width:38%;">
+          "Three apples HERE — <em>ek, do, teen</em> — this is the CONCEPT of addition!"
+        </div>
+        <div class="bubble" style="top:4%;right:3%;max-width:18%;font-size:0.6rem;">
+          "Thank you, uncle—"
+        </div>
+        <div class="bubble yell" style="bottom:2%;left:32%;max-width:40%;font-size:0.68rem;">
+          "BUT WAIT. What if one is rotten? Now we're into subtraction!"
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4 — Wide / Split -->
+    <div class="panel panel-wide" id="p4" style="min-height:280px;">
+      <svg class="panel-border" viewBox="0 0 800 280" preserveAspectRatio="none"><path d="M6,6 C150,10 300,3 400,8 C500,4 700,10 794,6 C798,50 792,130 796,170 C794,230 798,260 794,274 C650,278 450,272 400,276 C250,272 100,278 6,274 C4,220 8,150 4,100 C6,40 4,15 6,6 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <!-- Center divider -->
+      <svg style="position:absolute;left:50%;top:6px;bottom:6px;width:3px;z-index:21;" viewBox="0 0 3 280" preserveAspectRatio="none"><path d="M1.5,2 C2,40 1,80 1.5,140 C2,200 1,240 1.5,278" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner" style="display:grid;grid-template-columns:1fr 1fr;">
+        <div style="position:relative;overflow:hidden;">
+          <canvas id="c4a"></canvas>
+          <div class="pnum">4</div>
+          <div class="doodle-note" style="bottom:6%;left:6%;right:10%;">
+            💬 RahulG: arjuns dad is GOATED 😂<br>
+            💬 Priya: im screenshotting this 📸
+          </div>
+        </div>
+        <div style="position:relative;overflow:hidden;">
+          <canvas id="c4b"></canvas>
+          <div class="bubble" style="top:5%;right:6%;max-width:70%;font-size:0.65rem;">
+            "Your dad is SO cool!!"
+          </div>
+          <div class="bubble whisper" style="bottom:6%;left:6%;max-width:75%;font-size:0.6rem;">
+            "I'm adopted. I don't know this man."
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 5 -->
+    <div class="panel" id="p5">
+      <svg class="panel-border" viewBox="0 0 400 340" preserveAspectRatio="none"><path d="M6,10 C60,5 140,12 200,6 C280,10 340,4 394,10 C398,70 392,160 396,210 C394,280 398,315 394,332 C330,338 200,330 150,336 C80,332 30,338 6,332 C4,270 8,160 4,110 C6,50 4,20 6,10 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner">
+        <canvas id="c5"></canvas>
+        <div class="pnum">5</div>
+        <div class="bubble yell" style="top:3%;left:5%;max-width:52%;">
+          "THAT, children, is why maths is the language of the universe!"
+        </div>
+        <div class="bubble" style="bottom:3%;right:4%;max-width:54%;font-size:0.62rem;">
+          "One more minute. I haven't started on multiplication."
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 6 -->
+    <div class="panel" id="p6">
+      <svg class="panel-border" viewBox="0 0 400 340" preserveAspectRatio="none"><path d="M8,8 C70,4 180,12 200,6 C300,10 360,4 392,8 C396,60 390,150 394,200 C392,270 396,310 392,334 C330,338 200,330 160,336 C80,332 20,338 8,334 C6,270 10,170 4,120 C8,60 6,20 8,8 Z" fill="none" stroke="#333" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="panel-inner">
+        <canvas id="c6"></canvas>
+        <div class="pnum">6</div>
+        <div class="bubble whisper" style="bottom:30%;left:5%;max-width:42%;">
+          "I need to change schools."
+        </div>
+        <div class="bubble" style="top:32%;right:4%;max-width:44%;font-size:0.65rem;">
+          "Same time tomorrow, beta! I'm bringing a watermelon!"
+        </div>
+        <div class="doodle-note green-note" style="top:4%;right:4%;max-width:44%;">
+          <strong style="color:#4caf50;">Family Group 💬</strong><br>
+          "Took Arjun's maths class today. Teacher was very impressed 😊👍"
+        </div>
+        <div class="doodle-note blue-note" style="bottom:4%;left:5%;max-width:52%;">
+          📱 <strong>Rahul:</strong> bro ur dad available for tuition?? asking for my mom 😂
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Doodle drawing engine — hand-drawn style with wobbly lines
+const C = {
+  bg: '#fffef9',
+  line: '#333',
+  skin: '#f5d5a0',
+  skinDark: '#e0b87a',
+  hair: '#2c2c2c',
+  shirt_white: '#f0eeea',
+  shirt_blue: '#6eaae6',
+  red: '#e74c3c',
+  green: '#6ab04c',
+  brown: '#8d6e4a',
+  brownDark: '#5d4037',
+  boardWhite: '#f8f8f4',
+  grey: '#bbb',
+  zoom: '#6eaae6',
+  floor: '#d4b87a',
+  wall: '#f0e6d2',
+  yellow: '#f9e56a',
+};
+
+function wobble(ctx, x1, y1, x2, y2, lw = 2) {
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = C.line;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  const mx = (x1+x2)/2 + (Math.random()-0.5)*3;
+  const my = (y1+y2)/2 + (Math.random()-0.5)*3;
+  ctx.quadraticCurveTo(mx, my, x2, y2);
+  ctx.stroke();
+}
+
+function wobbleRect(ctx, x, y, w, h, fill, lw=2) {
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x+1,y+1,w-2,h-2); }
+  wobble(ctx, x,y, x+w,y, lw);
+  wobble(ctx, x+w,y, x+w,y+h, lw);
+  wobble(ctx, x+w,y+h, x,y+h, lw);
+  wobble(ctx, x,y+h, x,y, lw);
+}
+
+function wobbleCircle(ctx, cx, cy, r, fill, lw=2) {
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = C.line;
+  if (fill) ctx.fillStyle = fill;
+  ctx.beginPath();
+  for (let a = 0; a <= Math.PI*2+0.1; a += 0.15) {
+    const rx = r + (Math.random()-0.5)*2;
+    const px = cx + Math.cos(a) * rx;
+    const py = cy + Math.sin(a) * rx;
+    a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  if (fill) ctx.fill();
+  ctx.stroke();
+}
+
+function drawApple(ctx, x, y, s=10) {
+  wobbleCircle(ctx, x, y, s, C.red, 1.5);
+  ctx.strokeStyle = C.brownDark;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y-s); ctx.lineTo(x+1, y-s-5); ctx.stroke();
+  wobbleCircle(ctx, x+3, y-s-3, 3, C.green, 1);
+}
+
+function drawDad(ctx, x, y, scale=1, mouth='big') {
+  const s = scale;
+  // Body
+  wobbleRect(ctx, x-16*s, y, 32*s, 28*s, C.shirt_blue, 2);
+  // Head
+  wobbleCircle(ctx, x, y-14*s, 18*s, C.skinDark, 2);
+  // Hair
+  ctx.fillStyle = C.hair;
+  ctx.beginPath();
+  ctx.arc(x, y-18*s, 16*s, Math.PI, 0);
+  ctx.fill();
+  // Eyes - excited big
+  wobbleCircle(ctx, x-6*s, y-16*s, 4*s, '#fff', 1.5);
+  ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(x-6*s, y-16*s, 2*s, 0, Math.PI*2); ctx.fill();
+  wobbleCircle(ctx, x+6*s, y-16*s, 4*s, '#fff', 1.5);
+  ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(x+6*s, y-16*s, 2*s, 0, Math.PI*2); ctx.fill();
+  // Mustache
+  ctx.strokeStyle = C.brownDark; ctx.lineWidth = 2.5*s;
+  ctx.beginPath(); ctx.moveTo(x-9*s, y-7*s); ctx.quadraticCurveTo(x, y-4*s, x+9*s, y-7*s); ctx.stroke();
+  // Mouth
+  ctx.strokeStyle = C.line; ctx.lineWidth = 2*s;
+  if (mouth === 'big') {
+    ctx.beginPath(); ctx.arc(x, y-4*s, 7*s, 0.1, Math.PI-0.1); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y-4*s, 5*s, 0.2, Math.PI-0.2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(x, y-5*s, 5*s, 0.2, Math.PI-0.2); ctx.stroke();
+  }
+}
+
+function drawKid(ctx, x, y, scale=1, face='normal') {
+  const s = scale;
+  // Body
+  wobbleRect(ctx, x-14*s, y, 28*s, 22*s, C.shirt_white, 2);
+  // Tie
+  ctx.fillStyle = C.red;
+  ctx.beginPath(); ctx.moveTo(x, y+2*s); ctx.lineTo(x-4*s, y+12*s); ctx.lineTo(x+4*s, y+12*s); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  // Head
+  wobbleCircle(ctx, x, y-14*s, 16*s, C.skin, 2);
+  // Hair
+  ctx.fillStyle = C.hair;
+  ctx.beginPath(); ctx.arc(x, y-18*s, 14*s, Math.PI, 0); ctx.fill();
+
+  if (face === 'normal') {
+    ctx.fillStyle = C.line;
+    ctx.beginPath(); ctx.arc(x-5*s, y-15*s, 2*s, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+5*s, y-15*s, 2*s, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5*s;
+    ctx.beginPath(); ctx.moveTo(x-4*s, y-6*s); ctx.lineTo(x+4*s, y-6*s); ctx.stroke();
+  } else if (face === 'horror') {
+    wobbleCircle(ctx, x-5*s, y-14*s, 4*s, '#fff', 1.5);
+    ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(x-5*s, y-14*s, 2*s, 0, Math.PI*2); ctx.fill();
+    wobbleCircle(ctx, x+5*s, y-14*s, 4*s, '#fff', 1.5);
+    ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(x+5*s, y-14*s, 2*s, 0, Math.PI*2); ctx.fill();
+    wobbleCircle(ctx, x, y-5*s, 5*s, '#333', 1.5);
+  } else if (face === 'dead') {
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5*s;
+    ctx.beginPath(); ctx.moveTo(x-8*s, y-17*s); ctx.lineTo(x-2*s, y-13*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-2*s, y-17*s); ctx.lineTo(x-8*s, y-13*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+2*s, y-17*s); ctx.lineTo(x+8*s, y-13*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+8*s, y-17*s); ctx.lineTo(x+2*s, y-13*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-4*s, y-5*s); ctx.quadraticCurveTo(x, y-8*s, x+4*s, y-5*s); ctx.stroke();
+  }
+}
+
+function drawRoom(ctx, w, h) {
+  ctx.fillStyle = C.wall; ctx.fillRect(0, 0, w, h*0.82);
+  ctx.fillStyle = C.floor; ctx.fillRect(0, h*0.82, w, h*0.18);
+  wobble(ctx, 0, h*0.82, w, h*0.82, 1.5);
+}
+
+function drawTable(ctx, x, y, w, h) {
+  wobbleRect(ctx, x, y, w, h, C.brown, 2);
+  wobble(ctx, x+10, y+h, x+10, y+h+20, 2);
+  wobble(ctx, x+w-10, y+h, x+w-10, y+h+20, 2);
+}
+
+function drawLaptop(ctx, x, y, w, h) {
+  wobbleRect(ctx, x, y, w, h, C.zoom, 2);
+  // Screen grid
+  const cols=3, rows=2, pad=4, gw=(w-pad*2)/cols, gh=(h-pad*2)/rows;
+  for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+    wobbleCircle(ctx, x+pad+gw*c+gw/2, y+pad+gh*r+gh/2, Math.min(gw,gh)/2.5, C.skin, 1);
+  }
+  // Base
+  wobbleRect(ctx, x-6, y+h, w+12, 5, C.grey, 1.5);
+}
+
+function drawWhiteboard(ctx, x, y, w, h) {
+  wobbleRect(ctx, x, y, w, h, C.boardWhite, 2.5);
+  // Doodles on whiteboard
+  ctx.strokeStyle = C.red; ctx.lineWidth = 1.5;
+  wobbleCircle(ctx, x+w*0.2, y+h*0.3, 8, null, 1.5);
+  wobbleCircle(ctx, x+w*0.4, y+h*0.3, 8, null, 1.5);
+  wobbleCircle(ctx, x+w*0.6, y+h*0.3, 8, null, 1.5);
+  ctx.strokeStyle = '#2196f3'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#2196f3'; ctx.font = '8px Comic Sans MS, cursive';
+  ctx.fillText('+2=?', x+w*0.65, y+h*0.35);
+  ctx.fillStyle = C.red; ctx.font = 'bold 7px Comic Sans MS, cursive';
+  ctx.fillText('APPLE', x+w*0.15, y+h*0.12);
+  ctx.fillText('MATH', x+w*0.2, y+h*0.22);
+}
+
+function drawWhiteboardChaos(ctx, x, y, w, h) {
+  wobbleRect(ctx, x, y, w, h, C.boardWhite, 2.5);
+  ctx.fillStyle = C.red; ctx.font = 'bold 6px Comic Sans MS, cursive';
+  ctx.fillText('APPLE MATH', x+6, y+12);
+  ctx.strokeStyle = C.red; ctx.lineWidth = 1;
+  wobbleCircle(ctx, x+12, y+22, 5, null, 1); wobbleCircle(ctx, x+26, y+22, 5, null, 1); wobbleCircle(ctx, x+40, y+22, 5, null, 1);
+  ctx.fillStyle = '#2196f3'; ctx.font = '5px Comic Sans MS, cursive';
+  ctx.fillText('REAL WORLD', x+4, y+36);
+  ctx.fillText('APPLICATIONS', x+4, y+43);
+  ctx.fillStyle = C.green; ctx.font = '5px Comic Sans MS, cursive';
+  ctx.fillText('PIE CHART:', x+4, y+54);
+  ctx.fillText('"Apple Dist."', x+4, y+61);
+  // Arrows
+  ctx.strokeStyle = '#e65100'; ctx.lineWidth = 1;
+  wobble(ctx, x+50, y+20, x+w-8, y+35, 1);
+  wobble(ctx, x+w-8, y+35, x+w-14, y+30, 1);
+  ctx.fillStyle = '#e65100'; ctx.font = '4.5px Comic Sans MS, cursive';
+  ctx.fillText('HW: fractions', x+4, y+h-8);
+  ctx.fillText('using rotis!', x+4, y+h-2);
+  // Venn diagram
+  ctx.strokeStyle = '#9c27b0'; ctx.lineWidth = 1;
+  wobbleCircle(ctx, x+w*0.65, y+h*0.5, 10, null, 1);
+  wobbleCircle(ctx, x+w*0.78, y+h*0.5, 10, null, 1);
+  ctx.fillStyle = '#9c27b0'; ctx.font = '4px Comic Sans MS, cursive';
+  ctx.fillText('VENN', x+w*0.6, y+h*0.7);
+}
+
+function init() {
+  document.querySelectorAll('canvas').forEach(c => {
+    const p = c.parentElement;
+    c.width = p.offsetWidth * 2;
+    c.height = p.offsetHeight * 2;
+    c.style.width = p.offsetWidth + 'px';
+    c.style.height = p.offsetHeight + 'px';
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+  });
+
+  const W = (id) => {
+    const c = document.getElementById(id);
+    return { ctx: c.getContext('2d'), w: c.width/2, h: c.height/2 };
+  };
+
+  // === PANEL 1 ===
+  {
+    const {ctx,w,h} = W('c1');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.12, h*0.65, w*0.55, h*0.06);
+    drawLaptop(ctx, w*0.22, h*0.4, w*0.28, h*0.24);
+    drawKid(ctx, w*0.2, h*0.52, 0.65, 'normal');
+    // Doorway
+    wobbleRect(ctx, w*0.72, h*0.12, w*0.24, h*0.7, '#d7ccc8', 2.5);
+    drawDad(ctx, w*0.84, h*0.42, 0.55, 'small');
+    // Coffee mug
+    wobbleRect(ctx, w*0.92, h*0.42, 7, 9, '#fff', 1.5);
+    // Steam
+    ctx.fillStyle = '#aaa'; ctx.font = '8px serif'; ctx.fillText('~', w*0.92, h*0.4);
+  }
+
+  // === PANEL 2 ===
+  {
+    const {ctx,w,h} = W('c2');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.12, h*0.65, w*0.55, h*0.06);
+    drawKid(ctx, w*0.2, h*0.52, 0.65, 'horror');
+    // Dad bursting
+    drawDad(ctx, w*0.68, h*0.46, 0.7, 'big');
+    // Motion lines
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const yy = h*0.28 + i*10;
+      wobble(ctx, w*0.52, yy, w*0.52+14+Math.random()*16, yy, 1.5);
+    }
+    // Whiteboard prop
+    ctx.save(); ctx.translate(w*0.55, h*0.3); ctx.rotate(-0.15);
+    wobbleRect(ctx, 0, 0, 22, 34, C.boardWhite, 2);
+    ctx.restore();
+    // Apples flying
+    drawApple(ctx, w*0.78, h*0.22, 7);
+    drawApple(ctx, w*0.88, h*0.28, 7);
+    drawApple(ctx, w*0.83, h*0.15, 6);
+    // Arms
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    wobble(ctx, w*0.58, h*0.5, w*0.48, h*0.4, 2.5);
+    wobble(ctx, w*0.78, h*0.5, w*0.88, h*0.36, 2.5);
+  }
+
+  // === PANEL 3 ===
+  {
+    const {ctx,w,h} = W('c3');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.05, h*0.72, w*0.9, h*0.05);
+    // Big whiteboard
+    drawWhiteboard(ctx, w*0.04, h*0.14, w*0.3, h*0.55);
+    // Dad center — TED Talk
+    drawDad(ctx, w*0.44, h*0.52, 0.8, 'big');
+    // Arms spread with apples
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2.5;
+    wobble(ctx, w*0.36, h*0.56, w*0.22, h*0.48, 2.5);
+    wobble(ctx, w*0.52, h*0.56, w*0.66, h*0.48, 2.5);
+    drawApple(ctx, w*0.2, h*0.45, 7); drawApple(ctx, w*0.16, h*0.50, 7); drawApple(ctx, w*0.24, h*0.50, 7);
+    drawApple(ctx, w*0.67, h*0.45, 7); drawApple(ctx, w*0.72, h*0.50, 7);
+    // Teacher on laptop
+    drawLaptop(ctx, w*0.76, h*0.52, w*0.18, h*0.18);
+  }
+
+  // === PANEL 4A — Zoom grid ===
+  {
+    const {ctx,w,h} = W('c4a');
+    ctx.fillStyle = '#dae8fc'; ctx.fillRect(0,0,w,h);
+    // Big zoom grid
+    const cols=3, rows=2, pad=10, gw=(w-pad*3)/cols, gh=(h*0.65-pad*2)/rows;
+    for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+      const bx = pad + c*(gw+pad/2), by = pad+8 + r*(gh+pad/2);
+      wobbleRect(ctx, bx, by, gw, gh, '#fff8e1', 1.5);
+      if (r===1 && c===1) {
+        // Camera off
+        ctx.fillStyle = '#263238'; ctx.fillRect(bx+2, by+2, gw-4, gh-4);
+        ctx.fillStyle = '#78909c'; ctx.font = '8px Comic Sans MS, cursive';
+        ctx.fillText('CAM OFF', bx+4, by+gh/2+3);
+      } else if (r===0 && c===2) {
+        // Popcorn kid
+        ctx.font = '18px serif'; ctx.fillText('🍿', bx+gw/2-10, by+gh/2+6);
+      } else {
+        // Laughing face
+        wobbleCircle(ctx, bx+gw/2, by+gh/2, Math.min(gw,gh)/3, C.skin, 1.5);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(bx+gw/2, by+gh/2+2, 5, 0.2, Math.PI-0.2); ctx.stroke();
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.arc(bx+gw/2-4, by+gh/2-3, 1.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx+gw/2+4, by+gh/2-3, 1.5, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  }
+
+  // === PANEL 4B — Dying Arjun ===
+  {
+    const {ctx,w,h} = W('c4b');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.05, h*0.62, w*0.9, h*0.06);
+    // Just eyes peeking over table
+    ctx.fillStyle = C.skin;
+    ctx.beginPath(); ctx.arc(w*0.35, h*0.6, 16, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(w*0.35, h*0.6, 16, Math.PI, 0); ctx.stroke();
+    // Hair
+    ctx.fillStyle = C.hair;
+    ctx.beginPath(); ctx.arc(w*0.35, h*0.56, 14, Math.PI, 0); ctx.fill();
+    // Big worried eyes
+    wobbleCircle(ctx, w*0.3, h*0.56, 4, '#fff', 1.5);
+    ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(w*0.3, h*0.57, 2, 0, Math.PI*2); ctx.fill();
+    wobbleCircle(ctx, w*0.4, h*0.56, 4, '#fff', 1.5);
+    ctx.fillStyle = C.line; ctx.beginPath(); ctx.arc(w*0.4, h*0.57, 2, 0, Math.PI*2); ctx.fill();
+    // Ghost floating
+    ctx.globalAlpha = 0.3;
+    wobbleCircle(ctx, w*0.55, h*0.22, 14, C.skin, 1.5);
+    ctx.fillStyle = '#aaa';
+    ctx.beginPath(); ctx.arc(w*0.52, h*0.19, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w*0.58, h*0.19, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(w*0.55, h*0.24, 3, 0, Math.PI); ctx.stroke();
+    ctx.globalAlpha = 1;
+    // Wavy lines (cringe)
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+      wobble(ctx, w*0.6+i*6, h*0.48, w*0.6+i*6, h*0.54, 1.5);
+    }
+  }
+
+  // === PANEL 5 ===
+  {
+    const {ctx,w,h} = W('c5');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.1, h*0.7, w*0.8, h*0.05);
+    // Dad standing proud
+    drawDad(ctx, w*0.28, h*0.5, 0.75, 'big');
+    // Arms holding board up
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2.5;
+    wobble(ctx, w*0.2, h*0.54, w*0.5, h*0.2, 2.5);
+    wobble(ctx, w*0.36, h*0.54, w*0.7, h*0.2, 2.5);
+    // Chaos whiteboard
+    drawWhiteboardChaos(ctx, w*0.46, h*0.12, w*0.48, h*0.55);
+    // Fallen apple
+    drawApple(ctx, w*0.5, h*0.78, 6);
+  }
+
+  // === PANEL 6 ===
+  {
+    const {ctx,w,h} = W('c6');
+    drawRoom(ctx,w,h);
+    drawTable(ctx, w*0.08, h*0.6, w*0.52, h*0.05);
+    // Closed laptop
+    wobbleRect(ctx, w*0.22, h*0.57, w*0.24, 4, C.grey, 1.5);
+    // Kid — head flat on table
+    ctx.fillStyle = C.skin;
+    ctx.beginPath(); ctx.ellipse(w*0.2, h*0.58, 16, 10, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(w*0.2, h*0.58, 16, 10, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = C.hair;
+    ctx.beginPath(); ctx.ellipse(w*0.2, h*0.56, 14, 6, 0, Math.PI, 0); ctx.fill();
+    // X eyes
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w*0.17, h*0.57); ctx.lineTo(w*0.20, h*0.60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.20, h*0.57); ctx.lineTo(w*0.17, h*0.60); ctx.stroke();
+
+    // Dad in background at kitchen sink, small
+    ctx.globalAlpha = 0.8;
+    drawDad(ctx, w*0.78, h*0.42, 0.5, 'big');
+    // Music notes
+    ctx.fillStyle = '#666'; ctx.font = '10px serif';
+    ctx.fillText('♪ ♫', w*0.82, h*0.3);
+    ctx.globalAlpha = 1;
+    // Whiteboard monument
+    ctx.globalAlpha = 0.5;
+    wobbleRect(ctx, w*0.52, h*0.3, w*0.14, h*0.28, C.boardWhite, 1.5);
+    ctx.fillStyle = C.red; ctx.font = '5px Comic Sans MS, cursive';
+    ctx.fillText('APPLE', w*0.54, h*0.4);
+    ctx.fillText('MATH', w*0.55, h*0.46);
+    ctx.globalAlpha = 1;
+  }
+}
+
+window.addEventListener('load', init);
+window.addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(init, 200); });
+</script>
+
+</body>
+</html>

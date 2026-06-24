@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comicon - AI Comic Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas and jsPDF for export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body class="blueprint-theme">
+    <div class="scanning-line"></div>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-paintbrush"></i>
+                <h1>Comicon<span>_v1.0.local</span></h1>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator online"></span>
+                <span class="status-text">LOCAL_INFERENCE_READY</span>
+            </div>
+            <div class="header-actions">
+                <!-- Auth UI removed for local mode -->
+            </div>
+        </header>
+
+        <main class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-scrollable">
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <span class="step-num">01</span>
+                            <h2>NARRATIVE_INPUT</h2>
+                        </div>
+                        <p class="helper-text">Format: "Panel 1: Description..." or just write a story!</p>
+                        <textarea id="script-input" placeholder="Panel 1: A superhero flying over the city
+Panel 2: Landing on a rooftop
+Panel 3: Looking at the sunset"></textarea>
+                        <div class="char-count">0 characters</div>
+                    </div>
+
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <span class="step-num">02</span>
+                            <h2>ART_STYLE_CORE</h2>
+                        </div>
+                        <div class="style-grid" id="style-selector">
+                            <!-- Styles injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <span class="step-num">03</span>
+                            <h2>INFERENCE_ENGINE</h2>
+                        </div>
+                        <select id="model-selector" class="model-select">
+                            <option value="together-flux">Together AI Flux (Fast/OSS)</option>
+                            <option value="together-sdxl">Together AI SDXL (OSS)</option>
+                            <option value="pollinations-flux">Pollinations Flux (Free/Fast)</option>
+                            <option value="openai-dalle-3">OpenAI DALL-E 3 (Premium)</option>
+                            <optgroup label="Local Models (Downloaded)">
+                                <option value="local-sdxl">Stable Diffusion XL (Base)</option>
+                                <option value="local-juggernaut">Juggernaut XL (Photo)</option>
+                                <option value="local-dreamshaper">DreamShaper XL (Turbo)</option>
+                                <option value="local-realcartoon">RealCartoon XL (Anime)</option>
+                                <option value="local-comic-diffusion">Comic Diffusion (Stylized)</option>
+                                <option value="local-realistic-vision">Realistic Vision v5.1</option>
+                                <option value="local-cyber-realistic">CyberRealistic v5.0</option>
+                            </optgroup>
+                            <option value="hf-sd-2">Stable Diffusion 2.1 (HF)</option>
+                            <option value="hf-xl">SDXL 1.0 (HF)</option>
+                        </select>
+
+                        <div id="api-key-container-hf" class="api-key-container hidden">
+                            <label for="hf-api-key">Hugging Face Token</label>
+                            <input type="password" id="hf-api-key" placeholder="hf_...">
+                        </div>
+
+                        <div id="api-key-container-openai" class="api-key-container hidden">
+                            <label for="openai-api-key">OpenAI API Key</label>
+                            <input type="password" id="openai-api-key" placeholder="sk-...">
+                        </div>
+
+                        <div id="api-key-container-gemini" class="api-key-container hidden">
+                            <label for="gemini-api-key">Gemini API Key</label>
+                            <input type="password" id="gemini-api-key" placeholder="AIza...">
+                        </div>
+
+                        <div id="api-key-container-together" class="api-key-container hidden">
+                            <label for="together-api-key">Together AI API Key</label>
+                            <input type="password" id="together-api-key" placeholder="tgp_...">
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <span class="step-num">04</span>
+                            <h2>ADVANCED_CONFIG</h2>
+                        </div>
+                        <div class="setting-item">
+                            <label>RESOLUTION_OUTPUT</label>
+                            <select id="setting-resolution">
+                                <option value="1024x1024">Square (1:1)</option>
+                                <option value="1024x1792">Portrait (9:16)</option>
+                                <option value="1792x1024">Landscape (16:9)</option>
+                            </select>
+                        </div>
+                        <div class="setting-item" style="margin-top: 10px;">
+                            <label>NEGATIVE_PROMPT</label>
+                            <textarea id="setting-negative" style="height: 60px; font-size: 10px;"
+                                placeholder="low quality, blurry, distorted..."></textarea>
+                        </div>
+                        <div class="settings-grid" style="margin-top: 10px;">
+                            <div class="setting-item">
+                                <label>STEPS: <span id="val-steps">30</span></label>
+                                <input type="range" id="setting-steps" min="1" max="50" value="30">
+                            </div>
+                            <div class="setting-item">
+                                <label>CFG_SCALE: <span id="val-cfg">7.0</span></label>
+                                <input type="range" id="setting-cfg" min="1" max="20" value="7" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-section automation-lab"
+                        style="border: 2px solid #00f2ff; padding: 10px; border-radius: 8px; margin-top: 15px; background: rgba(0, 242, 255, 0.05);">
+                        <h2 style="color: #00f2ff;"><i class="fa-solid fa-robot"></i> REEL_AUTOMATION</h2>
+                        <p class="helper-text">1-Click Comic + Reel Video</p>
+                        <input type="text" id="automation-topic" placeholder="e.g. CSRF Vulnerabilities Explained"
+                            style="width: 100%; margin-bottom: 10px; padding: 10px; background: #000; border: 1px solid #00f2ff; color: #00f2ff; border-radius: 4px; font-family: 'Roboto Mono', monospace;">
+                        <div class="faceless-toggle" style="margin-bottom: 10px;">
+                            <label
+                                style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #00f2ff; cursor: pointer;">
+                                <input type="checkbox" id="faceless-mode"
+                                    style="width: 16px; height: 16px; accent-color: #00f2ff;">
+                                <span>FACELESS_EDUCATION_MODE</span>
+                            </label>
+                        </div>
+                        <button id="start-automation-btn" class="btn primary highlight"
+                            style="width: 100%; font-size: 13px;">
+                            <i class="fa-solid fa-play"></i> INITIATE_REEL_PIPELINE
+                        </button>
+                        <div id="automation-status"
+                            style="font-size: 11px; margin-top: 8px; color: #00f2ff; display: none;">
+                            <i class="fa-solid fa-spinner fa-spin"></i> SYNCING_ASSETS...
+                        </div>
+                        <div id="reel-video-area" style="display:none; margin-top: 12px;"></div>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions">
+                    <button id="generate-btn" class="btn primary large sticky-action">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> COMPILE_COMIC
+                    </button>
+                </div>
+            </aside>
+
+            <section class="comic-preview-area">
+                <div class="comic-header">
+                    <h2>VISUAL_OUTPUT_BUFFER</h2>
+                    <div class="export-actions">
+                        <button id="save-profile-btn" class="btn primary"><i class="fa-solid fa-cloud-arrow-up"></i>
+                            SYNC_LOCAL</button>
+                        <button id="export-png" class="btn outline" disabled><i class="fa-solid fa-image"></i>
+                            EXPORT_PNG</button>
+                        <button id="export-pdf" class="btn outline" disabled><i class="fa-solid fa-file-pdf"></i>
+                            EXPORT_PDF</button>
+                        <button id="export-zip" class="btn outline" disabled><i class="fa-solid fa-file-zipper"></i>
+                            EXPORT_ZIP</button>
+                    </div>
+                </div>
+
+                <div id="comic-container" class="comic-container layout-grid">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-terminal"></i>
+                        <h3>AWAITING_INPUT_SEQUENCE</h3>
+                        <p>Configure script parameters and initiate compilation to render panels.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <h3 id="loading-text">RENDERING_ASSETS...</h3>
+            <div class="progress-bar">
+                <div id="loading-progress" class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Console -->
+    <div id="debug-console">
+        <div><strong>KERNEL_DEBUG_CONSOLE</strong></div>
+    </div>
+
+    <script src="script.js?v=local2"></script>
+</body>
+
+</html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comic Vault</title>
+<style>
+  :root {
+    --bg: #FFF8E7;
+    --ink: #1a1a2e;
+    --pop-red: #E63946;
+    --pop-blue: #457B9D;
+    --pop-yellow: #F4D35E;
+    --pop-green: #2A9D8F;
+    --pop-purple: #6D597A;
+    --panel-bg: #ffffff;
+    --shadow: rgba(26,26,46,0.12);
+    --font-display: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+    --font-body: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  @font-face { font-family: 'Bangers'; src: local('Bangers'); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 4px solid var(--pop-red);
+  }
+
+  .logo {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: var(--pop-yellow);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(-4deg);
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--pop-red);
+  }
+
+  .logo-icon svg { width: 26px; height: 26px; fill: var(--ink); }
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 3px solid var(--ink);
+    cursor: pointer;
+    padding: 10px 20px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+  }
+
+  .btn:active { transform: translate(2px, 2px); box-shadow: none !important; }
+  .btn-primary { background: var(--pop-red); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .btn-secondary { background: var(--panel-bg); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .btn-purple { background: var(--pop-purple); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .btn-green { background: var(--pop-green); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .btn-small { padding: 6px 14px; font-size: 0.85rem; }
+  .btn-tiny { padding: 4px 10px; font-size: 0.75rem; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex;
+    background: var(--ink);
+    border-bottom: 3px solid var(--pop-yellow);
+  }
+
+  .tab-btn {
+    padding: 12px 28px;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    background: transparent;
+    color: rgba(255,248,231,0.5);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s;
+  }
+
+  .tab-btn:hover { color: var(--bg); }
+
+  .tab-btn.active {
+    color: var(--bg);
+    background: rgba(255,255,255,0.08);
+  }
+
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0; right: 0;
+    height: 3px;
+    background: var(--pop-red);
+  }
+
+  .tab-btn .tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 0.7rem;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .tab-btn .tab-count.has-items {
+    background: var(--pop-red);
+    color: #fff;
+  }
+
+  .tab-page { display: none; }
+  .tab-page.active { display: block; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    padding: 14px 32px;
+    background: var(--pop-yellow);
+    border-bottom: 3px solid var(--ink);
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { display: flex; gap: 6px; align-items: center; }
+  .stat-value { font-size: 1.2rem; }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 16px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 2px solid rgba(0,0,0,0.06);
+  }
+
+  .search-box {
+    flex: 1; min-width: 200px;
+    padding: 10px 16px;
+    border: 3px solid var(--ink);
+    font-size: 1rem;
+    font-family: var(--font-body);
+    background: var(--panel-bg);
+    outline: none;
+  }
+
+  .search-box:focus { box-shadow: 3px 3px 0 var(--pop-blue); }
+
+  .filter-btn {
+    padding: 8px 16px;
+    border: 2px solid var(--ink);
+    background: var(--panel-bg);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+
+  .filter-btn:hover, .filter-btn.active { background: var(--pop-blue); color: #fff; }
+
+  .view-toggle {
+    display: flex;
+    border: 2px solid var(--ink);
+    overflow: hidden;
+    margin-left: auto;
+  }
+
+  .view-toggle button {
+    padding: 8px 12px;
+    border: none;
+    background: var(--panel-bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  .view-toggle button.active { background: var(--ink); color: #fff; }
+  .view-toggle button + button { border-left: 2px solid var(--ink); }
+
+  /* GRID VIEW */
+  .comics-container { padding: 24px 32px 80px; }
+
+  .comics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+  }
+
+  .comic-card {
+    background: var(--panel-bg);
+    border: 3px solid var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .comic-card:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .comic-cover {
+    width: 100%; aspect-ratio: 2/3;
+    object-fit: cover; display: block;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .comic-cover-placeholder {
+    width: 100%; aspect-ratio: 2/3;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 3rem;
+    border-bottom: 3px solid var(--ink);
+    position: relative; overflow: hidden;
+  }
+
+  .comic-info { padding: 10px 12px; }
+  .comic-title {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1rem; letter-spacing: 0.5px; line-height: 1.2;
+    margin-bottom: 4px; text-transform: uppercase;
+  }
+  .comic-meta { font-size: 0.8rem; color: #666; }
+
+  .comic-badge {
+    position: absolute; top: 8px; right: 8px;
+    padding: 3px 8px;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 1px; border: 2px solid var(--ink);
+  }
+
+  .badge-reading { background: var(--pop-green); color: #fff; }
+  .badge-completed { background: var(--pop-blue); color: #fff; }
+  .badge-wishlist { background: var(--pop-yellow); color: var(--ink); }
+  .badge-owned { background: var(--pop-red); color: #fff; }
+
+  /* LIST VIEW */
+  .comics-list { display: flex; flex-direction: column; gap: 4px; }
+
+  .comic-list-item {
+    display: grid;
+    grid-template-columns: 50px 1fr 120px 100px 80px;
+    gap: 16px; align-items: center;
+    padding: 10px 16px;
+    background: var(--panel-bg);
+    border: 2px solid transparent;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+
+  .comic-list-item:hover { border-color: var(--ink); }
+
+  .list-thumb { width: 50px; height: 70px; object-fit: cover; border: 2px solid var(--ink); }
+  .list-thumb-placeholder {
+    width: 50px; height: 70px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--ink); font-size: 1.4rem;
+  }
+
+  .list-title {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .list-publisher { font-size: 0.85rem; color: #666; }
+  .list-status { font-size: 0.85rem; }
+
+  .list-actions { display: flex; gap: 6px; }
+  .list-actions button {
+    background: none; border: none; cursor: pointer;
+    font-size: 1.1rem; padding: 4px; opacity: 0.5; transition: opacity 0.15s;
+  }
+  .list-actions button:hover { opacity: 1; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 80px 32px; }
+  .empty-state-icon { font-size: 5rem; margin-bottom: 16px; }
+  .empty-state h2 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 2rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .empty-state p { color: #666; font-size: 1.1rem; margin-bottom: 24px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,26,46,0.6);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    background: var(--bg);
+    border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    width: 100%; max-width: 500px; max-height: 90vh;
+    overflow-y: auto; padding: 0;
+  }
+
+  .modal-header {
+    background: var(--ink); color: var(--bg);
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .modal-header h2 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .modal-close {
+    background: none; border: none; color: var(--bg);
+    font-size: 1.6rem; cursor: pointer; padding: 0 4px;
+  }
+
+  .modal-body { padding: 24px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; padding: 10px 14px;
+    border: 3px solid var(--ink);
+    font-family: var(--font-body); font-size: 1rem;
+    background: var(--panel-bg); outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { box-shadow: 3px 3px 0 var(--pop-blue); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .cover-upload-area {
+    border: 3px dashed var(--ink); padding: 24px; text-align: center;
+    cursor: pointer; transition: background 0.15s; position: relative;
+    min-height: 120px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .cover-upload-area:hover { background: rgba(0,0,0,0.03); }
+  .cover-upload-area.has-image { padding: 8px; }
+  .cover-upload-area img { max-height: 180px; max-width: 100%; object-fit: contain; }
+
+  .modal-footer {
+    padding: 0 24px 24px;
+    display: flex; gap: 12px; justify-content: flex-end;
+  }
+
+  /* DETAIL MODAL */
+  .detail-cover { width: 100%; max-height: 400px; object-fit: contain; background: #f0f0f0; }
+  .detail-cover-placeholder {
+    width: 100%; height: 250px;
+    display: flex; align-items: center; justify-content: center; font-size: 6rem;
+  }
+
+  .detail-body { padding: 24px; }
+  .detail-body h2 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px;
+    line-height: 1.15; margin-bottom: 6px;
+  }
+
+  .detail-meta { color: #666; font-size: 0.95rem; margin-bottom: 16px; }
+  .detail-meta span + span::before { content: ' · '; }
+  .detail-notes { font-size: 0.95rem; line-height: 1.5; color: #444; margin-top: 12px; }
+  .detail-notes strong { color: var(--ink); }
+  .detail-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* ============================================ */
+  /* REQUEST A COMIC SECTION                       */
+  /* ============================================ */
+
+  .request-page { padding: 24px 32px 80px; }
+
+  /* Request Hero / CTA */
+  .request-hero {
+    background: var(--pop-purple);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 40px;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .request-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .request-hero h2 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 2.4rem; text-transform: uppercase; letter-spacing: 2px;
+    position: relative; margin-bottom: 8px;
+  }
+
+  .request-hero p {
+    font-size: 1.1rem; opacity: 0.9; position: relative; max-width: 500px; margin: 0 auto 24px;
+  }
+
+  .request-hero .btn { position: relative; }
+
+  /* Request Form Section */
+  .request-form-section {
+    background: var(--panel-bg);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 32px;
+    max-width: 640px;
+    margin: 0 auto 40px;
+  }
+
+  .request-form-section h3 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .request-form-section .form-subtitle {
+    font-size: 0.9rem; color: #666; margin-bottom: 20px;
+  }
+
+  .style-options {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+
+  .style-chip {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .style-chip:hover { background: var(--pop-blue); color: #fff; }
+  .style-chip.selected { background: var(--ink); color: #fff; }
+
+  .success-toast {
+    position: fixed;
+    top: 80px; left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--pop-green);
+    color: #fff;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 14px 28px;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+
+  .success-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Requests Board (Owner View) */
+  .requests-board { margin-top: 40px; }
+
+  .board-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+
+  .board-header h3 {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .board-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .request-card {
+    background: var(--panel-bg);
+    border: 3px solid var(--ink);
+    padding: 20px;
+    margin-bottom: 12px;
+    position: relative;
+    transition: box-shadow 0.15s;
+  }
+
+  .request-card:hover { box-shadow: 4px 4px 0 var(--ink); }
+
+  .request-card-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px; gap: 12px;
+  }
+
+  .request-card-title {
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+
+  .request-status-badge {
+    padding: 3px 10px;
+    font-family: var(--font-display), 'Impact', 'Arial Black', sans-serif;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+    border: 2px solid var(--ink);
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  .req-badge-new { background: var(--pop-yellow); color: var(--ink); }
+  .req-badge-accepted { background: var(--pop-green); color: #fff; }
+  .req-badge-in-progress { background: var(--pop-blue); color: #fff; }
+  .req-badge-completed { background: var(--ink); color: #fff; }
+  .req-badge-declined { background: #ccc; color: #666; }
+
+  .request-card-details { font-size: 0.9rem; color: #555; line-height: 1.5; margin-bottom: 12px; }
+  .request-card-details strong { color: var(--ink); }
+
+  .request-card-meta {
+    display: flex; gap: 16px; font-size: 0.8rem; color: #888;
+    flex-wrap: wrap; align-items: center;
+  }
+
+  .request-card-actions {
+    display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap;
+  }
+
+  .owner-toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    cursor: pointer; user-select: none;
+  }
+
+  .owner-toggle input { display: none; }
+
+  .toggle-track {
+    width: 40px; height: 22px;
+    background: #ccc; border-radius: 11px;
+    position: relative; transition: background 0.2s;
+    border: 2px solid var(--ink);
+  }
+
+  .toggle-track::after {
+    content: '';
+    position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    background: #fff; border-radius: 50%;
+    transition: transform 0.2s;
+    border: 1px solid var(--ink);
+  }
+
+  .owner-toggle input:checked + .toggle-track { background: var(--pop-green); }
+  .owner-toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+  .no-requests {
+    text-align: center; padding: 40px; color: #999;
+    font-size: 1rem;
+  }
+
+  .no-requests span { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .header { padding: 14px 16px; }
+    .logo { font-size: 1.5rem; }
+    .tab-btn { padding: 10px 16px; font-size: 0.9rem; }
+    .stats-bar { padding: 10px 16px; gap: 16px; }
+    .toolbar { padding: 12px 16px; }
+    .comics-container, .request-page { padding: 16px; }
+    .comics-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .comic-list-item { grid-template-columns: 40px 1fr 80px; }
+    .comic-list-item > :nth-child(4),
+    .comic-list-item > :nth-child(5) { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+    .request-hero { padding: 28px 20px; }
+    .request-hero h2 { font-size: 1.8rem; }
+    .request-form-section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 4H3a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM4 6h7v5H4V6zm0 7h7v5H4v-5zm9 5v-5h7v5h-7zm7-7h-7V6h7v5z"/></svg>
+    </div>
+    Comic Vault
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" id="addComicBtn" onclick="openAddModal()" style="display:none">+ Add Comic</button>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="collection" onclick="switchTab('collection')">Collection</button>
+  <button class="tab-btn" data-tab="requests" onclick="switchTab('requests')">Request a Comic <span class="tab-count" id="requestTabCount"></span></button>
+</nav>
+
+<!-- =================== COLLECTION TAB =================== -->
+<div class="tab-page active" id="page-collection">
+  <div class="stats-bar">
+    <div class="stat-item">Total: <span class="stat-value" id="totalCount">0</span></div>
+    <div class="stat-item">Reading: <span class="stat-value" id="readingCount">0</span></div>
+    <div class="stat-item">Completed: <span class="stat-value" id="completedCount">0</span></div>
+    <div class="stat-item">Wishlist: <span class="stat-value" id="wishlistCount">0</span></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" class="search-box" placeholder="Search your comics..." id="searchBox" oninput="renderComics()">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+    <button class="filter-btn" data-filter="reading" onclick="setFilter('reading')">Reading</button>
+    <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">Completed</button>
+    <button class="filter-btn" data-filter="owned" onclick="setFilter('owned')">Owned</button>
+    <button class="filter-btn" data-filter="wishlist" onclick="setFilter('wishlist')">Wishlist</button>
+    <div class="view-toggle">
+      <button class="active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button id="listViewBtn" onclick="setView('list')" title="List view">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3"/><rect x="3" y="10.5" width="18" height="3"/><rect x="3" y="17" width="18" height="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="comics-container" id="comicsContainer"></div>
+</div>
+
+<!-- =================== REQUESTS TAB =================== -->
+<div class="tab-page" id="page-requests">
+  <div class="request-page">
+
+    <div class="request-hero">
+      <h2>Want a Custom Comic?</h2>
+      <p>Got an idea for a comic? Describe your dream story, characters, and style — and I'll bring it to life!</p>
+      <button class="btn btn-primary" onclick="document.getElementById('requestFormSection').scrollIntoView({behavior:'smooth'})">Make a Request</button>
+    </div>
+
+    <!-- Request Form -->
+    <div class="request-form-section" id="requestFormSection">
+      <h3>Submit Your Idea</h3>
+      <p class="form-subtitle">Fill in what you have in mind. The more detail, the better!</p>
+
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" id="reqName" placeholder="What should I call you?">
+      </div>
+      <div class="form-group">
+        <label>Contact (Email or Social)</label>
+        <input type="text" id="reqContact" placeholder="So I can reach you when it's done">
+      </div>
+      <div class="form-group">
+        <label>Comic Title / Concept *</label>
+        <input type="text" id="reqConcept" placeholder='e.g. "The Last Astronaut" or "A cat who solves mysteries"'>
+      </div>
+      <div class="form-group">
+        <label>Describe Your Story</label>
+        <textarea id="reqDescription" placeholder="Characters, plot, setting, mood — tell me everything!" style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Preferred Style</label>
+        <div class="style-options" id="styleOptions">
+          <button class="style-chip" data-style="Manga" onclick="toggleStyle(this)">Manga</button>
+          <button class="style-chip" data-style="Superhero" onclick="toggleStyle(this)">Superhero</button>
+          <button class="style-chip" data-style="Slice of Life" onclick="toggleStyle(this)">Slice of Life</button>
+          <button class="style-chip" data-style="Horror" onclick="toggleStyle(this)">Horror</button>
+          <button class="style-chip" data-style="Sci-Fi" onclick="toggleStyle(this)">Sci-Fi</button>
+          <button class="style-chip" data-style="Fantasy" onclick="toggleStyle(this)">Fantasy</button>
+          <button class="style-chip" data-style="Comedy" onclick="toggleStyle(this)">Comedy</button>
+          <button class="style-chip" data-style="Noir" onclick="toggleStyle(this)">Noir</button>
+          <button class="style-chip" data-style="Chibi" onclick="toggleStyle(this)">Chibi</button>
+          <button class="style-chip" data-style="Webtoon" onclick="toggleStyle(this)">Webtoon</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Additional Notes</label>
+        <textarea id="reqNotes" placeholder="References, color preferences, deadlines, or anything else..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px">
+        <button class="btn btn-purple" onclick="submitRequest()">Submit Request</button>
+      </div>
+    </div>
+
+    <!-- Owner's Request Board -->
+    <div class="requests-board">
+      <div class="board-header">
+        <h3>Requests Board</h3>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <label class="owner-toggle" title="Toggle owner controls to manage requests">
+            <input type="checkbox" id="ownerMode" onchange="renderRequests()">
+            <span class="toggle-track"></span>
+            Owner Mode
+          </label>
+          <div class="board-filters">
+            <button class="filter-btn active" data-rfilter="all" onclick="setReqFilter('all')">All</button>
+            <button class="filter-btn" data-rfilter="new" onclick="setReqFilter('new')">New</button>
+            <button class="filter-btn" data-rfilter="accepted" onclick="setReqFilter('accepted')">Accepted</button>
+            <button class="filter-btn" data-rfilter="in-progress" onclick="setReqFilter('in-progress')">In Progress</button>
+            <button class="filter-btn" data-rfilter="completed" onclick="setReqFilter('completed')">Completed</button>
+          </div>
+        </div>
+      </div>
+      <div id="requestsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Toast -->
+<div class="success-toast" id="successToast">Request Submitted!</div>
+
+<!-- Add/Edit Comic Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Comic</h2>
+      <button class="modal-close" onclick="closeAddModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Cover Image</label>
+        <div class="cover-upload-area" id="coverUpload" onclick="document.getElementById('coverInput').click()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <div style="margin-top:8px;color:#999;font-size:0.9rem">Click to upload cover image</div>
+        </div>
+        <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="handleCoverUpload(event)">
+      </div>
+      <div class="form-group">
+        <label>Comic PDF</label>
+        <div class="cover-upload-area" id="pdfUpload" onclick="document.getElementById('pdfInput').click()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <div style="margin-top:8px;color:#999;font-size:0.9rem">Click to upload comic PDF</div>
+        </div>
+        <input type="file" id="pdfInput" accept="application/pdf" style="display:none" onchange="handlePdfUpload(event)">
+      </div>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="comicTitle" placeholder="e.g. Spider-Man: Blue">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Issue / Volume</label>
+          <input type="text" id="comicIssue" placeholder="e.g. #1 or Vol. 3">
+        </div>
+        <div class="form-group">
+          <label>Publisher</label>
+          <input type="text" id="comicPublisher" placeholder="e.g. Marvel, DC, Image">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Year</label>
+          <input type="text" id="comicYear" placeholder="e.g. 2024">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="comicStatus">
+            <option value="owned">Owned</option>
+            <option value="reading">Reading</option>
+            <option value="completed">Completed</option>
+            <option value="wishlist">Wishlist</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="comicNotes" placeholder="Any thoughts, ratings, or notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveComic()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:700px">
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+  // ===== STORAGE =====
+  const STORAGE_KEY = 'comic_vault_collection';
+  const REQ_STORAGE_KEY = 'comic_vault_requests';
+  const COLORS = ['#E63946','#457B9D','#2A9D8F','#F4A261','#6D597A','#B56576','#355070','#E76F51'];
+
+  let comics = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let requests = JSON.parse(localStorage.getItem(REQ_STORAGE_KEY) || '[]');
+  let currentFilter = 'all';
+  let currentReqFilter = 'all';
+  let currentView = 'grid';
+  let editingId = null;
+  let coverDataUrl = null;
+  let pdfDataUrl = null;
+  let pdfFileName = null;
+  let selectedStyles = [];
+
+  function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+  function getColorForTitle(title) {
+    let hash = 0;
+    for (let i = 0; i < title.length; i++) hash = title.charCodeAt(i) + ((hash << 5) - hash);
+    return COLORS[Math.abs(hash) % COLORS.length];
+  }
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(comics)); }
+  function saveRequests() { localStorage.setItem(REQ_STORAGE_KEY, JSON.stringify(requests)); }
+  function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    const days = Math.floor(hrs / 24);
+    if (days < 30) return days + 'd ago';
+    return new Date(ts).toLocaleDateString();
+  }
+
+  // ===== TABS =====
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+    document.getElementById('addComicBtn').style.display = tab === 'collection' ? '' : 'none';
+    if (tab === 'requests') renderRequests();
+  }
+
+  function updateRequestCount() {
+    const newCount = requests.filter(r => r.status === 'new').length;
+    const el = document.getElementById('requestTabCount');
+    if (newCount > 0) {
+      el.textContent = newCount;
+      el.classList.add('has-items');
+    } else {
+      el.textContent = '';
+      el.classList.remove('has-items');
+    }
+  }
+
+  // ===== COMICS =====
+  function updateStats() {
+    document.getElementById('totalCount').textContent = comics.length;
+    document.getElementById('readingCount').textContent = comics.filter(c => c.status === 'reading').length;
+    document.getElementById('completedCount').textContent = comics.filter(c => c.status === 'completed').length;
+    document.getElementById('wishlistCount').textContent = comics.filter(c => c.status === 'wishlist').length;
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.toolbar .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+    renderComics();
+  }
+
+  function setView(view) {
+    currentView = view;
+    document.getElementById('gridViewBtn').classList.toggle('active', view === 'grid');
+    document.getElementById('listViewBtn').classList.toggle('active', view === 'list');
+    renderComics();
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    return comics.filter(c => {
+      if (currentFilter !== 'all' && c.status !== currentFilter) return false;
+      if (q && !c.title.toLowerCase().includes(q) && !(c.publisher||'').toLowerCase().includes(q) && !(c.issue||'').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderComics() {
+    updateStats();
+    updateRequestCount();
+    const filtered = getFiltered();
+    const container = document.getElementById('comicsContainer');
+
+    if (comics.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📚</div>
+          <h2>Your vault is empty!</h2>
+          <p>Start building your collection — add your first comic.</p>
+          <button class="btn btn-primary" onclick="openAddModal()">+ Add Your First Comic</button>
+        </div>`;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <h2>No matches</h2>
+          <p>Try a different search or filter.</p>
+        </div>`;
+      return;
+    }
+
+    if (currentView === 'grid') {
+      container.innerHTML = `<div class="comics-grid">${filtered.map(c => gridCard(c)).join('')}</div>`;
+    } else {
+      container.innerHTML = `<div class="comics-list">${filtered.map(c => listItem(c)).join('')}</div>`;
+    }
+  }
+
+  function gridCard(c) {
+    const color = getColorForTitle(c.title);
+    const initial = c.title.charAt(0).toUpperCase();
+    const coverHtml = c.cover
+      ? `<img class="comic-cover" src="${c.cover}" alt="${esc(c.title)}" loading="lazy">`
+      : `<div class="comic-cover-placeholder" style="background:${color};color:rgba(255,255,255,0.3)">${initial}</div>`;
+    const badgeClass = 'badge-' + c.status;
+    const statusLabel = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+    return `
+      <div class="comic-card" onclick="showDetail('${c.id}')">
+        ${coverHtml}
+        <span class="comic-badge ${badgeClass}">${statusLabel}</span>
+        ${c.pdf ? '<span class="comic-badge" style="position:absolute;top:8px;left:8px;right:auto;background:var(--panel-bg);color:var(--ink);font-size:0.65rem">PDF</span>' : ''}
+        <div class="comic-info">
+          <div class="comic-title">${esc(c.title)}</div>
+          <div class="comic-meta">${esc(c.issue||'')} ${c.publisher ? '· ' + esc(c.publisher) : ''}</div>
+        </div>
+      </div>`;
+  }
+
+  function listItem(c) {
+    const color = getColorForTitle(c.title);
+    const initial = c.title.charAt(0).toUpperCase();
+    const thumbHtml = c.cover
+      ? `<img class="list-thumb" src="${c.cover}" alt="${esc(c.title)}" loading="lazy">`
+      : `<div class="list-thumb-placeholder" style="background:${color};color:rgba(255,255,255,0.4)">${initial}</div>`;
+    const statusLabel = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+    return `
+      <div class="comic-list-item" onclick="showDetail('${c.id}')">
+        ${thumbHtml}
+        <div>
+          <div class="list-title">${esc(c.title)}</div>
+          <div style="font-size:0.85rem;color:#666">${esc(c.issue||'')}</div>
+        </div>
+        <div class="list-publisher">${esc(c.publisher||'—')}</div>
+        <div class="list-status"><span class="comic-badge badge-${c.status}" style="position:static">${statusLabel}</span></div>
+        <div class="list-actions" onclick="event.stopPropagation()">
+          <button onclick="editComic('${c.id}')" title="Edit">✏️</button>
+          <button onclick="deleteComic('${c.id}')" title="Delete">🗑️</button>
+        </div>
+      </div>`;
+  }
+
+  // Add / Edit Modal
+  function openAddModal() {
+    editingId = null; coverDataUrl = null; pdfDataUrl = null; pdfFileName = null;
+    document.getElementById('modalTitle').textContent = 'Add Comic';
+    document.getElementById('comicTitle').value = '';
+    document.getElementById('comicIssue').value = '';
+    document.getElementById('comicPublisher').value = '';
+    document.getElementById('comicYear').value = '';
+    document.getElementById('comicStatus').value = 'owned';
+    document.getElementById('comicNotes').value = '';
+    resetCoverUpload();
+    resetPdfUpload();
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function editComic(id) {
+    const c = comics.find(x => x.id === id);
+    if (!c) return;
+    editingId = id;
+    coverDataUrl = c.cover || null;
+    pdfDataUrl = c.pdf || null;
+    pdfFileName = c.pdfName || null;
+    document.getElementById('modalTitle').textContent = 'Edit Comic';
+    document.getElementById('comicTitle').value = c.title;
+    document.getElementById('comicIssue').value = c.issue || '';
+    document.getElementById('comicPublisher').value = c.publisher || '';
+    document.getElementById('comicYear').value = c.year || '';
+    document.getElementById('comicStatus').value = c.status;
+    document.getElementById('comicNotes').value = c.notes || '';
+    const area = document.getElementById('coverUpload');
+    if (c.cover) {
+      area.innerHTML = `<img src="${c.cover}" alt="Cover">`;
+      area.classList.add('has-image');
+    } else { resetCoverUpload(); }
+    const pdfArea = document.getElementById('pdfUpload');
+    if (c.pdf) {
+      pdfArea.innerHTML = `<div style="color:var(--pop-green);font-size:0.9rem"><strong>PDF uploaded:</strong> ${esc(c.pdfName || 'comic.pdf')}</div>`;
+      pdfArea.classList.add('has-image');
+    } else { resetPdfUpload(); }
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+  function resetCoverUpload() {
+    const area = document.getElementById('coverUpload');
+    area.classList.remove('has-image');
+    area.innerHTML = `
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <div style="margin-top:8px;color:#999;font-size:0.9rem">Click to upload cover image</div>`;
+  }
+
+  function handleCoverUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      coverDataUrl = ev.target.result;
+      const area = document.getElementById('coverUpload');
+      area.innerHTML = `<img src="${coverDataUrl}" alt="Cover">`;
+      area.classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetPdfUpload() {
+    const area = document.getElementById('pdfUpload');
+    area.classList.remove('has-image');
+    area.innerHTML = `
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div style="margin-top:8px;color:#999;font-size:0.9rem">Click to upload comic PDF</div>`;
+  }
+
+  function handlePdfUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    pdfFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      pdfDataUrl = ev.target.result;
+      const area = document.getElementById('pdfUpload');
+      area.innerHTML = `<div style="color:var(--pop-green);font-size:0.9rem"><strong>PDF uploaded:</strong> ${esc(pdfFileName)}</div>`;
+      area.classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveComic() {
+    const title = document.getElementById('comicTitle').value.trim();
+    if (!title) { document.getElementById('comicTitle').style.boxShadow = '3px 3px 0 #E63946'; return; }
+
+    const data = {
+      id: editingId || generateId(),
+      title,
+      issue: document.getElementById('comicIssue').value.trim(),
+      publisher: document.getElementById('comicPublisher').value.trim(),
+      year: document.getElementById('comicYear').value.trim(),
+      status: document.getElementById('comicStatus').value,
+      notes: document.getElementById('comicNotes').value.trim(),
+      cover: coverDataUrl || null,
+      pdf: pdfDataUrl || null,
+      pdfName: pdfFileName || null,
+      addedAt: editingId ? (comics.find(c => c.id === editingId)?.addedAt || Date.now()) : Date.now()
+    };
+
+    if (editingId) {
+      const idx = comics.findIndex(c => c.id === editingId);
+      if (idx >= 0) comics[idx] = data;
+    } else { comics.unshift(data); }
+
+    save(); closeAddModal(); renderComics();
+  }
+
+  function deleteComic(id) {
+    if (!confirm('Remove this comic from your vault?')) return;
+    comics = comics.filter(c => c.id !== id);
+    save(); renderComics();
+    document.getElementById('detailModal').classList.remove('open');
+  }
+
+  // Detail Modal
+  function showDetail(id) {
+    const c = comics.find(x => x.id === id);
+    if (!c) return;
+    const color = getColorForTitle(c.title);
+    const coverHtml = c.cover
+      ? `<img class="detail-cover" src="${c.cover}" alt="${esc(c.title)}">`
+      : `<div class="detail-cover-placeholder" style="background:${color};color:rgba(255,255,255,0.2)">${c.title.charAt(0).toUpperCase()}</div>`;
+    const statusLabel = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="modal-header">
+        <h2 style="font-size:1.1rem">${esc(c.title)}</h2>
+        <button class="modal-close" onclick="document.getElementById('detailModal').classList.remove('open')">&times;</button>
+      </div>
+      ${coverHtml}
+      <div class="detail-body">
+        <h2>${esc(c.title)}</h2>
+        <div class="detail-meta">
+          ${c.issue ? `<span>${esc(c.issue)}</span>` : ''}
+          ${c.publisher ? `<span>${esc(c.publisher)}</span>` : ''}
+          ${c.year ? `<span>${esc(c.year)}</span>` : ''}
+          <span class="comic-badge badge-${c.status}" style="position:static;display:inline-block;vertical-align:middle">${statusLabel}</span>
+        </div>
+        ${c.notes ? `<div class="detail-notes"><strong>Notes:</strong> ${esc(c.notes)}</div>` : ''}
+        ${c.pdf ? `
+          <div style="margin-top:16px">
+            <div style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:1px;font-size:0.9rem;margin-bottom:8px">Read Comic</div>
+            <iframe src="${c.pdf}" style="width:100%;height:450px;border:3px solid var(--ink);" title="Comic PDF viewer"></iframe>
+          </div>
+        ` : ''}
+        <div class="detail-actions">
+          ${c.pdf ? `<button class="btn btn-green btn-small" onclick="downloadPdf('${c.id}')">Download PDF</button>` : ''}
+          <button class="btn btn-secondary btn-small" onclick="editComic('${c.id}');document.getElementById('detailModal').classList.remove('open')">Edit</button>
+          <button class="btn btn-secondary btn-small" onclick="deleteComic('${c.id}')">Delete</button>
+        </div>
+      </div>`;
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  // ===== REQUESTS =====
+  function downloadPdf(id) {
+    const c = comics.find(x => x.id === id);
+    if (!c || !c.pdf) return;
+    const a = document.createElement('a');
+    a.href = c.pdf;
+    a.download = c.pdfName || (c.title.replace(/\s+/g, '_') + '.pdf');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function toggleStyle(el) {
+    el.classList.toggle('selected');
+    const style = el.dataset.style;
+    if (selectedStyles.includes(style)) {
+      selectedStyles = selectedStyles.filter(s => s !== style);
+    } else {
+      selectedStyles.push(style);
+    }
+  }
+
+  function submitRequest() {
+    const name = document.getElementById('reqName').value.trim();
+    const concept = document.getElementById('reqConcept').value.trim();
+
+    if (!name) { document.getElementById('reqName').style.boxShadow = '3px 3px 0 #E63946'; return; }
+    if (!concept) { document.getElementById('reqConcept').style.boxShadow = '3px 3px 0 #E63946'; return; }
+
+    const req = {
+      id: generateId(),
+      name,
+      contact: document.getElementById('reqContact').value.trim(),
+      concept,
+      description: document.getElementById('reqDescription').value.trim(),
+      styles: [...selectedStyles],
+      notes: document.getElementById('reqNotes').value.trim(),
+      status: 'new',
+      submittedAt: Date.now()
+    };
+
+    requests.unshift(req);
+    saveRequests();
+
+    // Send email notification via Web3Forms API
+    const formData = new FormData();
+    formData.append('access_key', 'YOUR_WEB3FORMS_KEY');  // Replace with your Web3Forms access key
+    formData.append('subject', 'New Comic Request: ' + req.concept);
+    formData.append('from_name', 'Comic Vault');
+    formData.append('name', req.name);
+    formData.append('contact', req.contact || 'Not provided');
+    formData.append('concept', req.concept);
+    formData.append('story_details', req.description || 'Not provided');
+    formData.append('preferred_style', req.styles.length ? req.styles.join(', ') : 'No preference');
+    formData.append('additional_notes', req.notes || 'None');
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: formData
+    }).then(r => r.json()).then(data => {
+      if (data.success) console.log('Email sent successfully');
+      else console.warn('Email sending failed:', data.message);
+    }).catch(err => console.warn('Email error:', err));
+
+    // Reset form
+    document.getElementById('reqName').value = '';
+    document.getElementById('reqName').style.boxShadow = '';
+    document.getElementById('reqContact').value = '';
+    document.getElementById('reqConcept').value = '';
+    document.getElementById('reqConcept').style.boxShadow = '';
+    document.getElementById('reqDescription').value = '';
+    document.getElementById('reqNotes').value = '';
+    selectedStyles = [];
+    document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('selected'));
+
+    // Show toast
+    const toast = document.getElementById('successToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+
+    renderRequests();
+    updateRequestCount();
+  }
+
+  function setReqFilter(filter) {
+    currentReqFilter = filter;
+    document.querySelectorAll('.board-filters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.rfilter === filter));
+    renderRequests();
+  }
+
+  function updateReqStatus(id, newStatus) {
+    const req = requests.find(r => r.id === id);
+    if (req) { req.status = newStatus; saveRequests(); renderRequests(); updateRequestCount(); }
+  }
+
+  function deleteRequest(id) {
+    if (!confirm('Delete this request?')) return;
+    requests = requests.filter(r => r.id !== id);
+    saveRequests(); renderRequests(); updateRequestCount();
+  }
+
+  function renderRequests() {
+    const isOwner = document.getElementById('ownerMode').checked;
+    const filtered = requests.filter(r => {
+      if (currentReqFilter !== 'all' && r.status !== currentReqFilter) return false;
+      return true;
+    });
+
+    const list = document.getElementById('requestsList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="no-requests">
+          <span>💬</span>
+          ${requests.length === 0 ? 'No requests yet — be the first to submit one!' : 'No requests match this filter.'}
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(r => {
+      const statusLabels = { 'new': 'New', 'accepted': 'Accepted', 'in-progress': 'In Progress', 'completed': 'Completed', 'declined': 'Declined' };
+      const statusLabel = statusLabels[r.status] || r.status;
+      const badgeClass = 'req-badge-' + r.status;
+      const stylesHtml = r.styles && r.styles.length
+        ? `<div style="margin-top:6px">${r.styles.map(s => `<span style="display:inline-block;padding:2px 8px;border:1px solid var(--ink);font-size:0.75rem;margin:2px 4px 2px 0">${esc(s)}</span>`).join('')}</div>`
+        : '';
+
+      const ownerActions = isOwner ? `
+        <div class="request-card-actions">
+          ${r.status === 'new' ? `<button class="btn btn-green btn-tiny" onclick="updateReqStatus('${r.id}','accepted')">Accept</button>` : ''}
+          ${r.status === 'accepted' ? `<button class="btn btn-tiny" style="background:var(--pop-blue);color:#fff;box-shadow:2px 2px 0 var(--ink)" onclick="updateReqStatus('${r.id}','in-progress')">Start</button>` : ''}
+          ${r.status === 'in-progress' ? `<button class="btn btn-tiny" style="background:var(--ink);color:#fff;box-shadow:2px 2px 0 var(--pop-blue)" onclick="updateReqStatus('${r.id}','completed')">Done</button>` : ''}
+          ${r.status !== 'declined' && r.status !== 'completed' ? `<button class="btn btn-tiny" style="background:#eee;color:#666;box-shadow:2px 2px 0 #ccc" onclick="updateReqStatus('${r.id}','declined')">Decline</button>` : ''}
+          <button class="btn btn-tiny" style="background:#fff;color:var(--pop-red);box-shadow:2px 2px 0 #ccc" onclick="deleteRequest('${r.id}')">Delete</button>
+        </div>` : '';
+
+      const contactHtml = isOwner && r.contact ? `<span>Contact: ${esc(r.contact)}</span>` : '';
+
+      return `
+        <div class="request-card">
+          <div class="request-card-header">
+            <div class="request-card-title">${esc(r.concept)}</div>
+            <span class="request-status-badge ${badgeClass}">${statusLabel}</span>
+          </div>
+          <div class="request-card-details">
+            ${r.description ? `<p>${esc(r.description)}</p>` : ''}
+            ${stylesHtml}
+            ${r.notes ? `<p style="margin-top:6px;font-style:italic;color:#888">${esc(r.notes)}</p>` : ''}
+          </div>
+          <div class="request-card-meta">
+            <span>By ${esc(r.name)}</span>
+            <span>${timeAgo(r.submittedAt)}</span>
+            ${contactHtml}
+            ${ownerActions}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Close modals on overlay click
+  document.getElementById('addModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAddModal(); });
+  document.getElementById('detailModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+
+  // Init
+  document.getElementById('addComicBtn').style.display = '';
+  renderComics();
+  renderRequests();
+  updateRequestCount();
+</script>
+
+</body>
+</html>

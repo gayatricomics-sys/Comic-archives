@@ -1,0 +1,1851 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gayatri Comics</title>
+<style>
+:root {
+  --yellow: #FFD23F;
+  --red: #EE4266;
+  --blue: #0A2463;
+  --sky: #3BCEAC;
+  --white: #FFFDF7;
+  --black: #1A1A2E;
+  --pink: #FF6B9D;
+  --orange: #FF9F1C;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--yellow);
+  color: var(--black);
+  overflow-x: hidden;
+}
+
+/* Halftone background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 8px 8px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Comic font style */
+.comic-font {
+  font-family: 'Segoe UI Black', 'Arial Black', 'Impact', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--blue);
+  border-bottom: 5px solid var(--black);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  color: var(--yellow);
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 var(--red);
+}
+.nav-links { display: flex; gap: 8px; }
+.nav-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  background: var(--yellow);
+  color: var(--black);
+  border-color: var(--black);
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  background: var(--red);
+  border-bottom: 6px solid var(--black);
+  padding: 80px 24px 100px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 20px,
+    rgba(0,0,0,0.04) 20px,
+    rgba(0,0,0,0.04) 40px
+  );
+}
+.hero-content { position: relative; z-index: 1; }
+.hero h1 {
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: clamp(48px, 10vw, 96px);
+  color: var(--yellow);
+  text-shadow: 5px 5px 0 var(--black), -2px -2px 0 var(--black), 2px -2px 0 var(--black), -2px 2px 0 var(--black);
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: 16px;
+  transform: rotate(-2deg);
+}
+.hero p {
+  font-size: 20px;
+  color: var(--white);
+  font-weight: 600;
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+.hero-cta {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 16px 40px;
+  border: 4px solid var(--black);
+  text-decoration: none;
+  transform: rotate(1deg);
+  transition: all 0.2s;
+  box-shadow: 4px 4px 0 var(--black);
+}
+.hero-cta:hover {
+  transform: rotate(-1deg) scale(1.05);
+  box-shadow: 6px 6px 0 var(--black);
+}
+
+/* Starburst decorations */
+.starburst {
+  position: absolute;
+  font-family: 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--white);
+  background: var(--orange);
+  border: 3px solid var(--black);
+  border-radius: 50%;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--black);
+}
+.starburst-1 { top: 20px; left: 5%; transform: rotate(-15deg); font-size: 18px; }
+.starburst-2 { bottom: 20px; right: 8%; transform: rotate(10deg); background: var(--sky); font-size: 16px; }
+
+/* SECTION TITLES */
+.section-title {
+  text-align: center;
+  padding: 48px 24px 32px;
+  position: relative;
+}
+.section-title h2 {
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: 42px;
+  text-transform: uppercase;
+  color: var(--blue);
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+  display: inline-block;
+  position: relative;
+}
+.section-title h2::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--red);
+  border-radius: 3px;
+}
+
+/* COMIC GRID */
+.comics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0;
+  padding: 0 24px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.comic-card {
+  border: 4px solid var(--black);
+  background: var(--white);
+  margin: -2px;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.comic-card:hover {
+  transform: scale(1.03);
+  z-index: 10;
+  box-shadow: 8px 8px 0 var(--black);
+}
+.comic-cover {
+  width: 100%;
+  aspect-ratio: 2/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.comic-cover .cover-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.cover-art .issue-number {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+.cover-art .cover-title {
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: 28px;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.cover-art .cover-icon {
+  font-size: 72px;
+  margin-bottom: 12px;
+}
+.cover-art .cover-tagline {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+/* Cover color themes */
+.cover-red { background: var(--red); color: var(--white); }
+.cover-blue { background: var(--blue); color: var(--yellow); }
+.cover-sky { background: var(--sky); color: var(--black); }
+.cover-yellow { background: var(--orange); color: var(--black); }
+.cover-pink { background: var(--pink); color: var(--white); }
+.cover-dark { background: var(--black); color: var(--yellow); }
+
+.comic-info {
+  padding: 16px;
+  border-top: 4px solid var(--black);
+  background: var(--white);
+}
+.comic-info h3 {
+  font-weight: 900;
+  font-size: 16px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+.comic-info .author {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
+}
+.comic-info .tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border: 2px solid var(--black);
+  background: var(--yellow);
+}
+.tag.tag-action { background: var(--red); color: white; }
+.tag.tag-scifi { background: var(--blue); color: white; }
+.tag.tag-comedy { background: var(--sky); }
+.tag.tag-horror { background: var(--black); color: var(--yellow); }
+.tag.tag-fantasy { background: var(--pink); color: white; }
+.tag.tag-mythology { background: #8B4513; color: white; }
+.tag.tag-romance { background: #E91E63; color: white; }
+.tag.tag-thriller { background: #4A148C; color: white; }
+.tag.tag-slice-of-life { background: #66BB6A; color: white; }
+.tag.tag-superhero { background: var(--orange); color: var(--black); }
+
+/* READ BADGE */
+.read-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 900;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 2px solid var(--black);
+  box-shadow: 2px 2px 0 var(--black);
+  z-index: 2;
+}
+
+/* FEATURED */
+.featured-section {
+  background: var(--blue);
+  border-top: 6px solid var(--black);
+  border-bottom: 6px solid var(--black);
+  padding: 48px 24px;
+}
+.featured-section .section-title h2 {
+  color: var(--yellow);
+}
+.featured-section .section-title h2::after {
+  background: var(--yellow);
+}
+.featured-card {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 5px solid var(--black);
+  background: var(--white);
+  overflow: hidden;
+}
+.featured-cover {
+  background: var(--red);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  position: relative;
+}
+.featured-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+.featured-cover .cover-icon { font-size: 100px; position: relative; z-index: 1; }
+.featured-cover .cover-title {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 36px;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--black);
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+.featured-details {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.featured-details h3 {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 28px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.featured-details .author { color: #666; margin-bottom: 16px; font-weight: 600; }
+.featured-details p { line-height: 1.6; margin-bottom: 20px; }
+.read-btn {
+  display: inline-block;
+  background: var(--red);
+  color: var(--white);
+  font-weight: 900;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 14px 32px;
+  border: 3px solid var(--black);
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--black);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.read-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+
+/* GENRES */
+.genres-bar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 24px 40px;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.genre-btn {
+  padding: 12px 28px;
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 3px solid var(--black);
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 3px 3px 0 var(--black);
+  background: var(--white);
+}
+.genre-btn:hover, .genre-btn.active {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+.genre-btn.active { background: var(--red); color: var(--white); }
+
+/* CREATORS */
+.creators-section { padding: 0 24px 48px; max-width: 1200px; margin: 0 auto; }
+.creators-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+.creator-card {
+  background: var(--white);
+  border: 4px solid var(--black);
+  padding: 24px;
+  text-align: center;
+  transition: all 0.2s;
+}
+.creator-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 4px 4px 0 var(--black);
+}
+.creator-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 4px solid var(--black);
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.creator-card h4 { font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
+.creator-card p { font-size: 13px; color: #666; }
+
+/* SPEECH BUBBLE CTA */
+.cta-section {
+  background: var(--sky);
+  border-top: 6px solid var(--black);
+  padding: 60px 24px 80px;
+  text-align: center;
+  position: relative;
+}
+.speech-bubble {
+  background: var(--white);
+  border: 4px solid var(--black);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+  box-shadow: 4px 4px 0 var(--black);
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 20px solid transparent;
+  border-top: 20px solid var(--black);
+}
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 17px solid transparent;
+  border-top: 17px solid var(--white);
+  z-index: 1;
+}
+.speech-bubble h2 {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 32px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.speech-bubble p { margin-bottom: 20px; font-size: 16px; }
+.email-form {
+  display: flex;
+  gap: 0;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.email-form input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 3px solid var(--black);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+.email-form button {
+  padding: 12px 24px;
+  background: var(--red);
+  color: white;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 3px solid var(--black);
+  border-left: 0;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.email-form button:hover { background: var(--blue); }
+
+/* READER MODAL */
+.reader-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.reader-overlay.active { display: flex; }
+.reader-panel {
+  background: var(--white);
+  border: 5px solid var(--black);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+.reader-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  background: var(--red);
+  color: white;
+  border: 3px solid var(--black);
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.reader-header {
+  padding: 32px 32px 16px;
+  border-bottom: 4px solid var(--black);
+}
+.reader-header h2 {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 32px;
+  text-transform: uppercase;
+}
+.reader-header .author { color: #666; font-weight: 600; margin-top: 4px; }
+.reader-pages { padding: 24px 32px 32px; }
+.comic-page {
+  border: 3px solid var(--black);
+  margin-bottom: 16px;
+  padding: 32px;
+  background: #fafafa;
+  min-height: 300px;
+  display: grid;
+  gap: 12px;
+}
+.comic-page.layout-2col { grid-template-columns: 1fr 1fr; }
+.comic-page.layout-3col { grid-template-columns: 1fr 1fr 1fr; }
+.comic-page.layout-mixed {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.panel {
+  border: 3px solid var(--black);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  min-height: 120px;
+}
+.panel .panel-icon { font-size: 48px; margin-bottom: 8px; }
+.panel .panel-text {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.panel .sfx {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 28px;
+  text-transform: uppercase;
+  color: var(--red);
+  transform: rotate(-5deg);
+}
+.panel-wide { grid-column: 1 / -1; }
+.panel-bubble {
+  background: white;
+  border: 2px solid var(--black);
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+  position: relative;
+}
+.panel-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 20px;
+  border: 6px solid transparent;
+  border-top: 6px solid var(--black);
+}
+
+/* UPLOAD MODAL */
+.upload-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px;
+  overflow-y: auto;
+}
+.upload-overlay.active { display: flex; }
+.upload-panel {
+  background: var(--white);
+  border: 5px solid var(--black);
+  max-width: 700px;
+  width: 100%;
+  margin: 40px auto;
+  position: relative;
+}
+.upload-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  background: var(--red);
+  color: white;
+  border: 3px solid var(--black);
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.upload-header {
+  padding: 32px 32px 16px;
+  border-bottom: 4px solid var(--black);
+}
+.upload-header h2 {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 28px;
+  text-transform: uppercase;
+}
+.upload-header p { color: #666; margin-top: 4px; }
+.upload-form { padding: 24px 32px 32px; }
+.form-row { margin-bottom: 20px; }
+.form-row label {
+  display: block;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.form-row input[type="text"],
+.form-row textarea,
+.form-row select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 3px solid var(--black);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  background: white;
+}
+.form-row textarea { resize: vertical; min-height: 80px; }
+.form-row select { cursor: pointer; }
+.form-row-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* File upload zones */
+.upload-zone {
+  border: 3px dashed var(--black);
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fafafa;
+  position: relative;
+}
+.upload-zone:hover { background: var(--yellow); border-style: solid; }
+.upload-zone.has-file { border-style: solid; background: #e8f5e9; }
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-zone .zone-icon { font-size: 36px; margin-bottom: 8px; }
+.upload-zone .zone-text {
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.upload-zone .zone-hint { font-size: 12px; color: #888; margin-top: 4px; }
+.upload-zone .zone-preview {
+  max-width: 100%;
+  max-height: 200px;
+  margin-top: 12px;
+  border: 2px solid var(--black);
+  display: none;
+}
+
+/* Pages upload */
+.pages-upload-area { }
+.pages-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.page-thumb {
+  position: relative;
+  border: 3px solid var(--black);
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  background: #eee;
+}
+.page-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.page-thumb .page-num {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 2px;
+}
+.page-thumb .remove-page {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  background: var(--red);
+  color: white;
+  border: none;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.submit-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+.submit-btn {
+  flex: 1;
+  padding: 16px 32px;
+  background: var(--red);
+  color: white;
+  font-weight: 900;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border: 3px solid var(--black);
+  box-shadow: 3px 3px 0 var(--black);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.submit-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 3px 3px 0 var(--black);
+}
+.cancel-btn {
+  padding: 16px 24px;
+  background: var(--white);
+  color: var(--black);
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 3px solid var(--black);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cancel-btn:hover { background: #eee; }
+
+/* Add comic button */
+.add-comic-card {
+  border: 4px dashed var(--black);
+  background: rgba(255,255,255,0.5);
+  margin: -2px;
+  transition: all 0.3s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  opacity: 0.7;
+}
+.add-comic-card:hover {
+  opacity: 1;
+  background: rgba(255,255,255,0.9);
+  border-style: solid;
+  transform: scale(1.03);
+  box-shadow: 8px 8px 0 var(--black);
+}
+.add-comic-card .add-icon {
+  width: 80px;
+  height: 80px;
+  border: 4px solid var(--black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 900;
+  margin-bottom: 16px;
+  background: var(--yellow);
+}
+.add-comic-card .add-text {
+  font-weight: 900;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* User comic cover with image */
+.cover-art.has-cover-image { padding: 0; }
+.cover-art.has-cover-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* User comic reader with images */
+.reader-page-image {
+  width: 100%;
+  border: 3px solid var(--black);
+  margin-bottom: 16px;
+  display: block;
+}
+.reader-page-pdf-wrap {
+  margin-bottom: 16px;
+  border: 3px solid var(--black);
+  background: white;
+  text-align: center;
+  padding: 48px 24px;
+}
+.pdf-card-icon {
+  font-size: 72px;
+  margin-bottom: 16px;
+}
+.pdf-card-name {
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.pdf-card-type {
+  font-size: 13px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+.pdf-card-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pdf-open-btn {
+  display: inline-block;
+  padding: 14px 32px;
+  background: var(--red);
+  color: white;
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border: 3px solid var(--black);
+  box-shadow: 3px 3px 0 var(--black);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.pdf-open-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+.pdf-download-btn {
+  display: inline-block;
+  padding: 14px 32px;
+  background: var(--blue);
+  color: var(--yellow);
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border: 3px solid var(--black);
+  box-shadow: 3px 3px 0 var(--black);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.pdf-download-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+.reader-page-doc {
+  width: 100%;
+  border: 3px solid var(--black);
+  margin-bottom: 16px;
+  padding: 32px;
+  background: white;
+  min-height: 200px;
+}
+.reader-page-doc .doc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #eee;
+}
+.reader-page-doc .doc-icon {
+  font-size: 36px;
+}
+.reader-page-doc .doc-name {
+  font-weight: 900;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.reader-page-doc .doc-type {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.reader-page-doc .doc-content {
+  line-height: 1.8;
+  font-size: 15px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.reader-page-doc .doc-download {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 24px;
+  background: var(--blue);
+  color: var(--yellow);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 13px;
+  border: 3px solid var(--black);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--black);
+}
+.reader-page-doc .doc-download:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--black);
+}
+
+/* Page thumbs for non-image files */
+.page-thumb .thumb-file-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  background: #f5f5f5;
+}
+.page-thumb .thumb-file-icon .thumb-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  color: #666;
+}
+
+/* Success toast */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--blue);
+  color: var(--yellow);
+  padding: 16px 32px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 var(--black);
+  z-index: 2000;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* NEW COMICS NOTIFICATION */
+.new-comics-bar {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  background: var(--red);
+  color: white;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  z-index: 99;
+  border-bottom: 3px solid var(--black);
+  animation: slideDown 0.4s ease;
+}
+@keyframes slideDown {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+.new-comics-bar button {
+  padding: 6px 16px;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 900;
+  font-size: 12px;
+  text-transform: uppercase;
+  border: 2px solid var(--black);
+  cursor: pointer;
+}
+
+/* Subscriber badge */
+.sub-badge {
+  display: inline-block;
+  background: var(--sky);
+  color: var(--black);
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border: 2px solid var(--black);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* FOOTER */
+footer {
+  background: var(--black);
+  color: var(--white);
+  text-align: center;
+  padding: 32px 24px 72px;
+  border-top: 6px solid var(--yellow);
+}
+footer .footer-logo {
+  font-family: 'Arial Black', sans-serif;
+  font-size: 24px;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--red);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+footer p { font-size: 13px; opacity: 0.6; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .featured-card { grid-template-columns: 1fr; }
+  .comics-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .nav-links a { padding: 6px 10px; font-size: 12px; }
+  .hero h1 { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Gayatri Comics</div>
+  <div class="nav-links">
+    <a href="#" class="active">Home</a>
+    <a href="#browse">Browse</a>
+    <a href="javascript:void(0)" onclick="openUpload()" style="background:var(--red);color:white;border-color:var(--red);">+ Add Comic</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="starburst starburst-1">WOW!</div>
+  <div class="starburst starburst-2">FREE!</div>
+  <div class="hero-content">
+    <h1>Gayatri<br>Comics</h1>
+    <p>Your comics, your way — upload, read, and share for free. No ads, no paywalls.</p>
+    <a href="javascript:void(0)" onclick="openUpload()" class="hero-cta">Upload Your Comic</a>
+  </div>
+</section>
+
+<!-- BROWSE -->
+<section id="browse">
+  <div class="section-title"><h2>Browse Comics</h2></div>
+  <div class="genres-bar">
+    <button class="genre-btn active" onclick="filterGenre(this, 'all')">All</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'action')">Action</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'scifi')">Sci-Fi</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'comedy')">Comedy</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'horror')">Horror</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'fantasy')">Fantasy</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'mythology')">Mythology</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'romance')">Romance</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'thriller')">Thriller</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'slice-of-life')">Slice of Life</button>
+    <button class="genre-btn" onclick="filterGenre(this, 'superhero')">Superhero</button>
+  </div>
+  <div class="comics-grid" id="comicsGrid"></div>
+</section>
+
+<!-- SUBSCRIBE -->
+<section class="cta-section" id="subscribe">
+  <div class="speech-bubble">
+    <h2>Never Miss an Issue!</h2>
+    <p>Get weekly picks and new releases delivered straight to your inbox.</p>
+    <!-- Netlify Forms: emails go to your Netlify dashboard -->
+    <form name="subscribers" method="POST" data-netlify="true" class="email-form" id="subForm" onsubmit="return handleSubscribe(event)">
+      <input type="email" name="email" id="subEmail" placeholder="your@email.com" required>
+      <button type="submit">Go!</button>
+    </form>
+    <p id="subMsg" style="margin-top:12px;font-weight:700;color:var(--red);display:none;"></p>
+    <p id="subCount" style="margin-top:8px;font-size:12px;color:#888;"></p>
+  </div>
+</section>
+
+<!-- NEW COMICS NOTIFICATION BAR (shown to subscribers) -->
+<div class="new-comics-bar" id="newComicsBar" style="display:none;">
+  <span id="newComicsText"></span>
+  <button onclick="dismissNewComics()">Got it</button>
+</div>
+
+<footer>
+  <div class="footer-logo">Gayatri Comics</div>
+  <p>&copy; 2026 Gayatri Comics. Free comics for everyone.</p>
+</footer>
+
+<!-- UPLOAD MODAL -->
+<div class="upload-overlay" id="uploadOverlay">
+  <div class="upload-panel">
+    <button class="upload-close" onclick="closeUpload()">✕</button>
+    <div class="upload-header">
+      <h2>Add Your Comic</h2>
+      <p>Upload your cover art and comic pages to publish on the site.</p>
+    </div>
+    <div class="upload-form">
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Comic Title</label>
+          <input type="text" id="uploadTitle" placeholder="e.g. Shadow Runner #1">
+        </div>
+        <div class="form-row">
+          <label>Author Name</label>
+          <input type="text" id="uploadAuthor" placeholder="Your name">
+        </div>
+      </div>
+      <div class="form-row-inline">
+        <div class="form-row">
+          <label>Genre</label>
+          <select id="uploadGenre">
+            <option value="action">Action</option>
+            <option value="scifi">Sci-Fi</option>
+            <option value="comedy">Comedy</option>
+            <option value="horror">Horror</option>
+            <option value="fantasy">Fantasy</option>
+            <option value="mythology">Mythology</option>
+            <option value="romance">Romance</option>
+            <option value="thriller">Thriller</option>
+            <option value="slice-of-life">Slice of Life</option>
+            <option value="superhero">Superhero</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Tagline</label>
+          <input type="text" id="uploadTagline" placeholder="A short catchy line">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <textarea id="uploadDesc" placeholder="What's your comic about? (optional)"></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>Cover Art</label>
+        <div class="upload-zone" id="coverZone">
+          <input type="file" accept="image/*,.pdf,.doc,.docx" onchange="handleCoverUpload(event)">
+          <div class="zone-icon">🎨</div>
+          <div class="zone-text">Drop cover image here or click to browse</div>
+          <div class="zone-hint">JPG, PNG, WebP, PDF, or DOCX — recommended 600×900px for images</div>
+          <img class="zone-preview" id="coverPreview" alt="Cover preview">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Comic Pages</label>
+        <div class="pages-upload-area">
+          <div class="upload-zone" id="pagesZone">
+            <input type="file" accept="image/*,.pdf,.doc,.docx" multiple onchange="handlePagesUpload(event)">
+            <div class="zone-icon">📄</div>
+            <div class="zone-text">Drop comic pages here or click to browse</div>
+            <div class="zone-hint">Images, PDFs, or DOCX — select multiple files, ordered as uploaded</div>
+          </div>
+          <div class="pages-list" id="pagesList"></div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button class="cancel-btn" onclick="closeUpload()">Cancel</button>
+        <button class="submit-btn" id="publishBtn" onclick="publishComic()">Publish Comic</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- READER MODAL -->
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-panel">
+    <button class="reader-close" onclick="closeReader()">✕</button>
+    <div class="reader-header">
+      <h2 id="readerTitle">Comic Title</h2>
+      <div class="author" id="readerAuthor">by Author</div>
+    </div>
+    <div class="reader-pages" id="readerPages"></div>
+  </div>
+</div>
+
+<script>
+// ---- Upload state ----
+let uploadCoverDataUrl = null;
+let uploadPages = []; // { dataUrl, type, name }
+
+// ---- Comics data ----
+const comics = [];
+
+const comicPages = {};
+
+// User-uploaded comics store their page data here
+const userComicPages = {};
+
+// Store blob URLs for PDFs to avoid data-url-in-attribute issues
+const pdfBlobStore = {};
+
+// Color mapping for genres
+const genreColors = {
+  action: 'cover-red', scifi: 'cover-blue', comedy: 'cover-sky',
+  horror: 'cover-dark', fantasy: 'cover-pink', mythology: 'cover-yellow',
+  romance: 'cover-pink', thriller: 'cover-dark', 'slice-of-life': 'cover-sky',
+  superhero: 'cover-red'
+};
+const genreIcons = {
+  action: '💥', scifi: '🚀', comedy: '😂', horror: '💀', fantasy: '🧙',
+  mythology: '🏛️', romance: '💕', thriller: '🔪', 'slice-of-life': '🌿',
+  superhero: '🦸'
+};
+
+function renderComics(genre) {
+  const grid = document.getElementById('comicsGrid');
+  const filtered = genre === 'all' ? comics : comics.filter(c => c.genre === genre);
+  const cards = filtered.map((c, i) => {
+    if (c.coverImage) {
+      // User-uploaded comic with cover image
+      return `
+        <div class="comic-card" onclick="openReader('${c.id}')" data-genre="${c.genre}">
+          <div class="read-badge">Your Comic</div>
+          <div class="comic-cover">
+            <div class="cover-art has-cover-image">
+              <img src="${c.coverImage}" alt="${c.title} cover">
+            </div>
+          </div>
+          <div class="comic-info">
+            <h3>${c.title}</h3>
+            <div class="author">by ${c.author}</div>
+            <div class="tags">
+              <span class="tag tag-${c.genre}">${c.genre}</span>
+            </div>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="comic-card" onclick="openReader('${c.id}')" data-genre="${c.genre}">
+        ${c.free ? '<div class="read-badge">Free</div>' : ''}
+        <div class="comic-cover">
+          <div class="cover-art ${c.color}">
+            <div class="issue-number">#${String(i + 1).padStart(2, '0')}</div>
+            <div class="cover-icon">${c.icon}</div>
+            <div class="cover-title">${c.title}</div>
+            <div class="cover-tagline">${c.tagline}</div>
+          </div>
+        </div>
+        <div class="comic-info">
+          <h3>${c.title}</h3>
+          <div class="author">by ${c.author}</div>
+          <div class="tags">
+            <span class="tag tag-${c.genre}">${c.genre}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // Add the "Add Your Comic" card
+  cards.push(`
+    <div class="add-comic-card" onclick="openUpload()">
+      <div class="add-icon">+</div>
+      <div class="add-text">Add Your Comic</div>
+    </div>
+  `);
+
+  grid.innerHTML = cards.join('');
+}
+
+function filterGenre(btn, genre) {
+  document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderComics(genre);
+}
+
+function generatePages(id) {
+  const pages = comicPages[id];
+  if (pages) return pages;
+  // Check if it's a user comic with uploaded pages
+  if (userComicPages[id]) return null; // signal to use image reader
+  const comic = comics.find(c => c.id === id);
+  if (!comic) return [];
+  const colors = ['#EE4266', '#0A2463', '#3BCEAC', '#FFD23F', '#FF6B9D', '#1A1A2E', '#FF9F1C'];
+  return [
+    { layout: "layout-2col", panels: [
+      { icon: comic.icon || '📖', text: `The world of ${comic.title} begins...`, bg: colors[0], color: 'white' },
+      { icon: "💬", text: "A story unlike any other.", bg: '#fff', bubble: "Let's go!" },
+    ]},
+    { layout: "layout-3col", panels: [
+      { icon: "💥", sfx: "WHAM!", bg: colors[1], color: 'white' },
+      { icon: comic.icon || '📖', text: "Our hero rises to the challenge.", bg: colors[2] },
+      { icon: "🌟", text: "To be continued...", bg: colors[3], bubble: "What happens next?!" },
+    ]},
+  ];
+}
+
+function openReader(id) {
+  const comic = comics.find(c => c.id === id);
+  if (!comic) return;
+  document.getElementById('readerTitle').textContent = comic.title;
+  document.getElementById('readerAuthor').textContent = 'by ' + comic.author;
+  const pagesEl = document.getElementById('readerPages');
+
+  // User comic with uploaded pages (multi-format)
+  if (userComicPages[id] && userComicPages[id].length > 0) {
+    pagesEl.innerHTML = userComicPages[id].map((page, i) => {
+      if (page.type === 'pdf') {
+        const pdfId = 'pdf_' + id + '_' + i;
+        const blob = dataUrlToBlob(page.dataUrl);
+        pdfBlobStore[pdfId] = { blob, name: page.name };
+        return `
+          <div class="reader-page-pdf-wrap">
+            <div class="pdf-card-icon">📕</div>
+            <div class="pdf-card-name">${page.name}</div>
+            <div class="pdf-card-type">PDF Document</div>
+            <div class="pdf-card-actions">
+              <button class="pdf-open-btn" onclick="openPdf('${pdfId}')">Save &amp; Open</button>
+              <button class="pdf-download-btn" onclick="downloadPdf('${pdfId}')">Download PDF</button>
+            </div>
+          </div>`;
+      } else if (page.type === 'doc' || page.type === 'docx') {
+        return `
+          <div class="reader-page-doc">
+            <div class="doc-header">
+              <div class="doc-icon">📝</div>
+              <div>
+                <div class="doc-name">${page.name}</div>
+                <div class="doc-type">${page.type.toUpperCase()} Document</div>
+              </div>
+            </div>
+            ${page.textContent ? `<div class="doc-content">${escapeHtml(page.textContent)}</div>` : '<p style="color:#888;">Document uploaded. Click below to download and view.</p>'}
+            <a class="doc-download" href="${page.dataUrl}" download="${page.name}">Download File</a>
+          </div>`;
+      } else {
+        return `<img class="reader-page-image" src="${page.dataUrl}" alt="Page ${i + 1}">`;
+      }
+    }).join('');
+  } else {
+    const pages = generatePages(id);
+    if (!pages || pages.length === 0) {
+      pagesEl.innerHTML = '<p style="text-align:center;padding:40px;font-weight:700;">No pages uploaded yet.</p>';
+    } else {
+      pagesEl.innerHTML = pages.map((page) => `
+        <div class="comic-page ${page.layout}">
+          ${page.panels.map(p => `
+            <div class="panel ${p.wide ? 'panel-wide' : ''}" style="background:${p.bg};${p.color ? 'color:'+p.color : ''}">
+              ${p.sfx ? `<div class="sfx">${p.sfx}</div>` : `<div class="panel-icon">${p.icon}</div>`}
+              ${p.text ? `<div class="panel-text">${p.text}</div>` : ''}
+              ${p.bubble ? `<div class="panel-bubble">${p.bubble}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+  }
+
+  document.getElementById('readerOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReader() {
+  document.getElementById('readerOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ---- Upload functions ----
+function openUpload() {
+  uploadCoverDataUrl = null;
+  uploadPages = [];
+  document.getElementById('uploadTitle').value = '';
+  document.getElementById('uploadAuthor').value = '';
+  document.getElementById('uploadTagline').value = '';
+  document.getElementById('uploadDesc').value = '';
+  document.getElementById('uploadGenre').value = 'action';
+  document.getElementById('coverPreview').style.display = 'none';
+  document.getElementById('coverZone').classList.remove('has-file');
+  document.getElementById('pagesList').innerHTML = '';
+  document.getElementById('uploadOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeUpload() {
+  document.getElementById('uploadOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const bstr = atob(parts[1]);
+  const arr = new Uint8Array(bstr.length);
+  for (let i = 0; i < bstr.length; i++) arr[i] = bstr.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function handleCoverUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  uploadCoverDataUrl = await readFileAsDataUrl(file);
+  const preview = document.getElementById('coverPreview');
+  preview.src = uploadCoverDataUrl;
+  preview.style.display = 'block';
+  document.getElementById('coverZone').classList.add('has-file');
+}
+
+function getFileType(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.pdf')) return 'pdf';
+  if (name.endsWith('.docx')) return 'docx';
+  if (name.endsWith('.doc')) return 'doc';
+  return 'image';
+}
+
+function readDocxText(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const arrayBuffer = e.target.result;
+        const uint8 = new Uint8Array(arrayBuffer);
+        // DOCX is a ZIP. Find "word/document.xml" by locating its content.
+        // Search for XML text patterns within the binary
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        const fullText = decoder.decode(uint8);
+
+        // Try to find XML content with <w:t> tags (Word paragraph text)
+        const textMatches = fullText.match(/<w:t[^>]*>([^<]*)<\/w:t>/g);
+        if (textMatches && textMatches.length > 0) {
+          const extracted = textMatches
+            .map(m => m.replace(/<[^>]+>/g, ''))
+            .join(' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          resolve(extracted.length > 0 ? extracted.substring(0, 8000) : null);
+        } else {
+          // Fallback: strip all tags and get visible text
+          const stripped = fullText.replace(/<[^>]+>/g, ' ').replace(/[^\x20-\x7E\n]/g, '').replace(/\s+/g, ' ').trim();
+          resolve(stripped.length > 20 ? stripped.substring(0, 8000) : null);
+        }
+      } catch { resolve(null); }
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handlePagesUpload(event) {
+  const files = Array.from(event.target.files);
+  for (const file of files) {
+    const dataUrl = await readFileAsDataUrl(file);
+    const type = getFileType(file);
+    const pageData = { dataUrl, type, name: file.name, textContent: null };
+
+    // For doc/docx, extract text from the XML inside the zip
+    if (type === 'docx') {
+      pageData.textContent = await readDocxText(file);
+    } else if (type === 'doc') {
+      // .doc (legacy binary) — can't parse in browser, just offer download
+      pageData.textContent = null;
+    }
+
+    uploadPages.push(pageData);
+  }
+  renderPageThumbs();
+}
+
+function renderPageThumbs() {
+  const list = document.getElementById('pagesList');
+  list.innerHTML = uploadPages.map((page, i) => {
+    if (page.type === 'image') {
+      return `
+        <div class="page-thumb">
+          <img src="${page.dataUrl}" alt="Page ${i + 1}">
+          <div class="page-num">Page ${i + 1}</div>
+          <button class="remove-page" onclick="removePage(${i})">✕</button>
+        </div>`;
+    } else {
+      const icon = page.type === 'pdf' ? '📕' : '📝';
+      const label = page.type.toUpperCase();
+      return `
+        <div class="page-thumb">
+          <div class="thumb-file-icon">
+            <span>${icon}</span>
+            <span class="thumb-label">${label}</span>
+          </div>
+          <div class="page-num">${page.name}</div>
+          <button class="remove-page" onclick="removePage(${i})">✕</button>
+        </div>`;
+    }
+  }).join('');
+}
+
+function removePage(index) {
+  uploadPages.splice(index, 1);
+  renderPageThumbs();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function publishComic() {
+  const title = document.getElementById('uploadTitle').value.trim();
+  const author = document.getElementById('uploadAuthor').value.trim();
+  const genre = document.getElementById('uploadGenre').value;
+  const tagline = document.getElementById('uploadTagline').value.trim();
+
+  if (!title) { showToast('Please enter a comic title!'); return; }
+  if (!author) { showToast('Please enter the author name!'); return; }
+
+  const id = 'user_' + Date.now();
+  const newComic = {
+    title,
+    author,
+    genre,
+    icon: genreIcons[genre] || '📖',
+    color: genreColors[genre] || 'cover-red',
+    tagline: tagline || 'A new story',
+    id,
+    free: true,
+    coverImage: uploadCoverDataUrl || null,
+  };
+
+  if (uploadPages.length > 0) {
+    userComicPages[id] = [...uploadPages];
+  }
+
+  // Add to front of comics array
+  comics.unshift(newComic);
+
+  closeUpload();
+  renderComics('all');
+
+  // Reset genre filter
+  document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.genre-btn').classList.add('active');
+
+  showToast('Comic published! You\'re live.');
+
+  // Notify subscribers
+  notifySubscribers(title);
+
+  // Scroll to the new comic
+  document.getElementById('browse').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ---- Subscription & Notifications ----
+function getSubscribers() {
+  return JSON.parse(localStorage.getItem('gc_subscribers') || '[]');
+}
+function saveSubscribers(list) {
+  localStorage.setItem('gc_subscribers', JSON.stringify(list));
+}
+function getLastSeenCount() {
+  return parseInt(localStorage.getItem('gc_lastSeenCount') || '0', 10);
+}
+function saveLastSeenCount(n) {
+  localStorage.setItem('gc_lastSeenCount', String(n));
+}
+function isSubscribed() {
+  return localStorage.getItem('gc_subscribed') === 'true';
+}
+
+function handleSubscribe(e) {
+  e.preventDefault();
+  const email = document.getElementById('subEmail').value.trim();
+  if (!email) return false;
+
+  // Save subscriber locally
+  const subs = getSubscribers();
+  if (!subs.includes(email)) {
+    subs.push(email);
+    saveSubscribers(subs);
+  }
+  localStorage.setItem('gc_subscribed', 'true');
+  localStorage.setItem('gc_subscriberEmail', email);
+  saveLastSeenCount(comics.length);
+
+  // Show confirmation
+  const msg = document.getElementById('subMsg');
+  msg.textContent = "You're subscribed! You'll see alerts when new comics drop.";
+  msg.style.display = 'block';
+  msg.style.color = 'var(--blue)';
+  document.getElementById('subEmail').value = '';
+
+  // Update count
+  updateSubCount();
+
+  // Submit to Netlify Forms (works when hosted on Netlify)
+  const formData = new FormData();
+  formData.append('form-name', 'subscribers');
+  formData.append('email', email);
+  fetch('/', { method: 'POST', body: formData }).catch(() => {});
+
+  return false;
+}
+
+function updateSubCount() {
+  const subs = getSubscribers();
+  const el = document.getElementById('subCount');
+  if (subs.length > 0) {
+    el.textContent = subs.length + ' subscriber' + (subs.length > 1 ? 's' : '') + ' and counting!';
+  }
+}
+
+function checkNewComics() {
+  if (!isSubscribed()) return;
+  const lastSeen = getLastSeenCount();
+  const current = comics.length;
+  if (current > lastSeen && lastSeen > 0) {
+    const newCount = current - lastSeen;
+    const bar = document.getElementById('newComicsBar');
+    document.getElementById('newComicsText').textContent =
+      newCount + ' new comic' + (newCount > 1 ? 's' : '') + ' added since your last visit!';
+    bar.style.display = 'flex';
+  }
+}
+
+function dismissNewComics() {
+  document.getElementById('newComicsBar').style.display = 'none';
+  saveLastSeenCount(comics.length);
+}
+
+// Notify subscribers when a new comic is published
+function notifySubscribers(comicTitle) {
+  const subs = getSubscribers();
+  if (subs.length > 0) {
+    showToast(subs.length + ' subscriber' + (subs.length > 1 ? 's' : '') + ' will see "' + comicTitle + '" on next visit!');
+  }
+}
+
+function subscribe() {} // legacy, replaced by handleSubscribe
+
+document.getElementById('readerOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeReader();
+});
+document.getElementById('uploadOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeUpload();
+});
+
+async function openPdf(pdfId) {
+  const entry = pdfBlobStore[pdfId];
+  if (!entry) return;
+  // Try File System Access API (native save dialog)
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: entry.name,
+        types: [{ description: 'PDF File', accept: { 'application/pdf': ['.pdf'] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(entry.blob);
+      await writable.close();
+      showToast('PDF saved! Open it from your files.');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return; // user cancelled
+    }
+  }
+  // Fallback: try blob URL
+  try {
+    const blobUrl = URL.createObjectURL(entry.blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {
+    showToast('PDF blocked in preview mode. Host the site for full support.');
+  }
+}
+
+async function downloadPdf(pdfId) {
+  const entry = pdfBlobStore[pdfId];
+  if (!entry) return;
+  // Try File System Access API first
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: entry.name,
+        types: [{ description: 'PDF File', accept: { 'application/pdf': ['.pdf'] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(entry.blob);
+      await writable.close();
+      showToast('PDF downloaded!');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  // Fallback: blob URL download
+  try {
+    const blobUrl = URL.createObjectURL(entry.blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = entry.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+  } catch (e) {
+    showToast('Download blocked in preview. Host the site for full support.');
+  }
+}
+
+renderComics('all');
+updateSubCount();
+checkNewComics();
+</script>
+</body>
+</html>
+
